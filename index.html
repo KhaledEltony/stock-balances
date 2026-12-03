@@ -43,9 +43,9 @@ function parseCSV(t){const out=[];let row=[],c='',q=false;if(t.charCodeAt(0)===0
 function stamp(n,lm){const m=/^ST(\d{2})(\d{2})(\d{2})/i.exec(n);let d='';if(m)d=m[1]+'/'+m[2]+'/20'+m[3];let t='';if(lm){const x=new Date(lm);if(!isNaN(x))t=x.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Baghdad'});}return {d,t};}
 function key(n){const m=/^ST(\d{2})(\d{2})(\d{2})/i.exec(n);return m?m[3]+m[2]+m[1]:'';}
 function fmtStamp(s){s=String(s||'').replace(/[٠-٩]/g,function(ch){return '٠١٢٣٤٥٦٧٨٩'.indexOf(ch)}).trim();if(!s)return '';
-const dm=s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);let d='';if(dm)d=('0'+dm[1]).slice(-2)+'/'+('0'+dm[2]).slice(-2)+'/'+(dm[3].length==2?'20'+dm[3]:dm[3]);
+const ym=s.match(/(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})/);const dm=ym||s.match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);let d='';if(dm){if(ym)d=('0'+dm[3]).slice(-2)+'/'+('0'+dm[2]).slice(-2)+'/'+dm[1];else d=('0'+dm[1]).slice(-2)+'/'+('0'+dm[2]).slice(-2)+'/'+(dm[3].length==2?'20'+dm[3]:dm[3]);}
 const rest=s.replace(dm?dm[0]:' ');
-const tm=rest.match(/(\d{1,2})[:.](\d{2})\s*([صم]|[ap]\.?m\.?)?/i)||rest.match(/(\d{1,2})\s*([صم]|[ap]\.?m\.?)/i);
+const tm=rest.match(/(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?\s*([صم]|[ap]\.?m\.?)?/i)||rest.match(/(\d{1,2})\s*([صم]|[ap]\.?m\.?)/i);
 let t='';if(tm){let h=+tm[1];const m=tm[2]&&tm[2].length==2?tm[2]:'00';const ap=tm[3]||'';if(/[مp]/i.test(ap)&&h<12)h+=12;if(/[صa]/i.test(ap)&&h==12)h=0;if(h<24){let h12=h%12;if(h12==0)h12=12;t=h12+':'+m+' '+(h>=12?'م':'ص');}}
 if(d&&t)return d+' الساعة '+t;if(d)return d;return s;}
 let deferredPrompt=null;

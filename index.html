@@ -32,15 +32,18 @@
 .lb-pvbox{padding:0 0 90px}
 .lb-prev{background:#cfd5de;border-radius:12px;padding:8px;overflow:hidden;position:relative}
 #lbsheet{transform-origin:top left;zoom:1}
-.lb-page{width:210mm;min-height:297mm;background:#fff;padding:6mm;display:grid;grid-template-columns:1fr;align-content:stretch;gap:3mm;box-shadow:0 2px 8px #0004;margin:0 auto 10px;--pad:4mm;--lc:56pt;--ld:26pt;--lq:96pt;--lu:18pt;--lb:12pt}
-.lb-page.lb-p5{--pad:3mm;--lc:46pt;--ld:21pt;--lq:78pt;--lu:15pt;--lb:10pt}
+.lb-page{width:210mm;min-height:297mm;background:#fff;padding:6mm;display:grid;grid-template-columns:1fr;align-content:stretch;gap:3mm;box-shadow:0 2px 8px #0004;margin:0 auto 10px;--pad:4mm;--lc:64pt;--ld:24pt;--lq:64pt;--lu:15pt;--lb:11pt;--qb:46mm;--ql:13pt}
+.lb-page.lb-p5{--pad:3mm;--lc:52pt;--ld:20pt;--lq:52pt;--lu:13pt;--lb:10pt;--qb:39mm;--ql:11pt}
 .lb-lbl{background:#fff;color:#000;border:0.3mm dashed #999;padding:var(--pad);display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:4mm;text-align:center;overflow:hidden;min-height:0}
-.lb-lcw{flex:0 0 62mm;max-width:62mm;overflow:hidden;text-align:center}
-.lb-lqw{flex:0 0 56mm;max-width:56mm;overflow:hidden;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1mm}
+.lb-lmain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2mm;overflow:hidden}
+.lb-lcw{width:100%;overflow:hidden;text-align:center}
+.lb-lqcol{flex:0 0 var(--qb);width:var(--qb);display:flex;flex-direction:column;align-items:center;gap:1mm}
+.lb-qbox{width:var(--qb);height:var(--qb);border:0.9mm solid #000;border-radius:2mm;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0.6mm;padding:1mm;overflow:hidden}
+.lb-qlab{font-size:var(--ql);font-weight:900;letter-spacing:1.5pt;direction:ltr;line-height:1;color:#000}
 .lb-lbl .lb-lc{display:inline-block;white-space:nowrap;font-size:var(--lc);font-weight:900;direction:ltr;line-height:1;letter-spacing:0.5pt}
-.lb-lbl .lb-ld{flex:1 1 auto;min-width:0;font-size:var(--ld);font-weight:700;line-height:1.25;overflow-wrap:anywhere;max-height:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.lb-lbl .lb-ld{width:100%;font-size:var(--ld);font-weight:700;line-height:1.3;overflow-wrap:anywhere}
 .lb-lbl .lb-lq{display:inline-block;white-space:nowrap;font-size:var(--lq);font-weight:900;line-height:0.95;direction:ltr}
-.lb-lbl .lb-lu{font-size:var(--lu);font-weight:700;line-height:1.2;direction:rtl}
+.lb-lbl .lb-lu{font-size:var(--lu);font-weight:700;line-height:1.1;direction:rtl;max-width:100%;overflow:hidden}
 .lb-lbl .lb-lb{display:inline-block;white-space:nowrap;font-size:var(--lb);color:#333;line-height:1.4}
 .lb-print{display:block;width:100%;margin:14px 0 0;padding:18px;border:0;border-radius:14px;background:#2563eb;color:#fff;font-family:inherit;font-size:19px;font-weight:800;cursor:pointer;position:sticky;bottom:10px;box-shadow:0 3px 12px #0006}
 .lb-hint{padding:12px 14px 0;font-size:14px;color:#94a3b8;line-height:1.8;text-align:center}
@@ -228,9 +231,11 @@ function lbCalc(){
 }
 function lbLabelHTML(v,qty,idx,total){
   var h='<div class=lb-lbl>';
+  h+='<div class=lb-lmain>';
   h+=v.code?'<div class=lb-lcw><div class=lb-lc>'+lbEsc(v.code)+'</div></div>':'<div class=lb-lcw><div class=lb-lc>&nbsp;</div></div>';
   h+='<div class=lb-ld>'+lbEsc(v.desc||'').replace(/\s*[×xX]\s*(?=[0-9])/g,'&nbsp;×&nbsp;').replace(/(\d)\s+(?=[\u0600-\u06FF])/g,'$1&nbsp;')+'</div>';
-  h+='<div class=lb-lqw><div class=lb-lq>'+fmt(qty)+'</div>'+(v.unit?'<div class=lb-lu>'+lbEsc(v.unit)+'</div>':'')+'<div class=lb-lb>ليبل '+idx+' من '+total+'</div></div>';
+  h+='</div>';
+  h+='<div class=lb-lqcol><div class=lb-qbox><div class=lb-qlab>QTY</div><div class=lb-lq>'+fmt(qty)+'</div>'+(v.unit?'<div class=lb-lu>'+lbEsc(v.unit)+'</div>':'')+'</div><div class=lb-lb>ليبل '+idx+' من '+total+'</div></div>';
   h+='</div>';
   return h;
 }
@@ -253,12 +258,20 @@ function lbBuild(){
   document.getElementById('lbpages').innerHTML=html;
   document.getElementById('lbInfo').textContent=out.length+' ليبل · '+pageCount+' ورقة A4';
   lbShow('lbprev');
-  lbFit();lbFitText('.lb-lq');lbFitText('.lb-lc');
+  lbFit();lbFitText('.lb-lq');lbFitText('.lb-lc');lbFitDesc();
 }
 function lbFitText(sel){
   document.querySelectorAll('#lbpages '+sel).forEach(function(el){
     var wrap=el.parentElement,fs=parseFloat(getComputedStyle(el).fontSize),guard=0;
     while(el.offsetWidth>wrap.clientWidth&&fs>8&&guard++<60){fs=fs*0.95;el.style.fontSize=fs+'px';}
+  });
+}
+function lbFitDesc(){
+  document.querySelectorAll('#lbpages .lb-lbl').forEach(function(lbl){
+    var main=lbl.querySelector('.lb-lmain'),ld=lbl.querySelector('.lb-ld');
+    if(!main||!ld)return;
+    var fs=parseFloat(getComputedStyle(ld).fontSize),g=0;
+    while(main.scrollHeight>main.clientHeight+1&&fs>9&&g++<40){fs=fs*0.94;ld.style.fontSize=fs+'px';}
   });
 }
 function lbFit(){

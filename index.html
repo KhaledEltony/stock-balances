@@ -650,7 +650,8 @@ function render(){
   const app=document.getElementById("app");
   if(!app) return;
   const q=VIEW.q.trim();
-  if(q){
+  /* جوّه أصناف حد الطلب: البحث بيفلتر القائمة ومش بيطلع بره التاب */
+  if(q && !VIEW.rop){
     const hits=ITEMS.filter(it=>match(it,q)).slice(0,60);
     const ex=expansionsUsed(q);
     app.innerHTML=`<div class="hint">${hits.length} نتيجة للبحث عن «${q}»${ex.length?` · اتدور كمان على: <span dir="ltr">${ex.slice(0,6).join(", ")}</span>`:""}</div>`+

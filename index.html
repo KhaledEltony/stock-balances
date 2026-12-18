@@ -214,6 +214,10 @@ body.lbmode header{display:none!important}
 body.lbprinting header{display:none!important}
 .sec .ins,.sec .ins2{width:100%;margin-top:0}
 .sbtn .cnt{font-variant-numeric:tabular-nums}
+.rbackbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.rselchip{font-size:12px;color:var(--gold);font-weight:800;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.35);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.rselchip b{font-size:15px;color:#fff}
+.rover{color:var(--green);font-weight:700}
 </style>
 </head>
 <body>
@@ -223,7 +227,7 @@ body.lbprinting header{display:none!important}
     <div class="title">استعلام أرصدة المخازن</div>
     <span class="pill" id="netpill"><span class="dot" id="dot"></span><span id="nettxt">أونلاين</span></span>
   </div>
-  <div class="stamp"><span id="stamp">جارٍ التحميل…</span><span id="ver" style="opacity:.7"></span></div>
+  <div class="stamp"><span id="stamp">جارٍ التحميل…</span><span id="ver" onclick="openUpd()" title="كل جديد في الصفحة" style="opacity:.75;cursor:pointer"><span id="vertxt"></span><span class="newdot" id="newdot" style="display:none">جديد</span></span></div>
   <div class="search">
     <input id="q" type="search" inputmode="search" placeholder="اكتب كود الصنف أو جزء من الوصف…" autocomplete="off">
     <button class="iconbtn" id="refresh" title="البحث عن تحديثات">⟳</button>
@@ -271,8 +275,12 @@ const SID='1DakoYnuRcVSnRPEasc9yTi92UnxTWF3j97eXKWO20Rc';
 const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&headers=1';
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
-const BUILD="1.2.1-2026-12-18";
+const BUILD="1.3-2026-12-18";
 const CHANGES=[
+['18/12/2026','زرار تحديث واحد بس: اللي جنب شريط البحث — وشيلنا الزرار اللي تحت، والتحديثات بقت من كلمة «نسخة» اللي فوق'],
+['18/12/2026','اختيار الأصناف بقى محفوظ: تختار أصناف من أكتر من بحث، والاختيار بيفضل زي ما هو وانت بتغيّر البحث أو تخرج وترجع للتاب'],
+['18/12/2026','عدّاد «مختار» ثابت فوق الشاشة في صفحة أصناف حد الطلب + زرار «مسح الاختيار»'],
+['18/12/2026','البحث جوّه صفحة أصناف حد الطلب بيفلتر القائمة ويفضل الاختيار زي ما هو، والنسخ بيطلع كل المختار من كل البحثات'],
 ['18/12/2026','إصلاح البحث: وحدة القياس (كرتونة/كيس/كجم) مش بتتحسب في المطابقة، فالنتايج بقت أدق'],
 ['18/12/2026','شكل جديد للصفحة بالكامل: شريط عنوان ثابت فوق، وحالة أونلاين/أوفلاين بنقطة ملوّنة، وشريط تاريخ آخر تحديث'],
 ['18/12/2026','الكروت بقت أوضح: الكود والكمية جنب بعض، والوصف، وتوزيع الكمية على المخازن، وألوان الحالة (أحمر حرج · برتقالي قريب من الحد)'],
@@ -452,7 +460,7 @@ function setNet(ok,label){
   if(dot) dot.className="dot"+(ok?"":" off");
   if(nt) nt.textContent=label||(ok?"أونلاين":"أوفلاين");
   if(s) s.textContent=(ok?"الأرصدة محدثة حتى ":"آخر تحديث محفوظ: ")+(SYNCED||"—");
-  const v=document.getElementById("ver"); if(v) v.textContent="· نسخة "+BUILD.split("-")[0];
+  const v=document.getElementById("vertxt"); if(v) v.textContent="· نسخة "+BUILD.split("-")[0];
 }
 let toastT;
 function toast(m){const t=document.getElementById("toast");if(!t)return;t.textContent=m;t.classList.add("show");
@@ -483,37 +491,67 @@ function cardHTML(it){
 /* ---------- أصناف حد الطلب ---------- */
 /* المقارنة مباشرة: رصيد الصنف مقابل عمود حد الطلب الجاي من الشيت. مفيش حساب استهلاك وقت التشغيل. */
 const SEL=new Set();
+const SEL_KEY="sb_sel_v1";
+function selLoad(){try{const a=JSON.parse(localStorage.getItem(SEL_KEY)||"[]");if(Array.isArray(a))a.forEach(c=>SEL.add(String(c)));}catch(e){}}
+function selSave(){try{localStorage.setItem(SEL_KEY,JSON.stringify([...SEL]));}catch(e){}}
 let NOTE_T=null;
+/* الأصناف اللي عليها حد طلب وبدون منتج تام */
+function ropBase(){ return ITEMS.filter(it=>it.sec!=="FG"); }
+/* اللي تحت الحد فعلاً، الأكثر حرجًا الأول */
 function ropItems(){
-  return ITEMS.filter(it=>it.sec!=="FG" && it.rop>0 && it.total<=it.rop)
+  return ropBase().filter(it=>it.rop>0 && it.total<=it.rop)
     .sort((a,b)=>(a.total/a.rop)-(b.total/b.rop) || (b.rop-b.total)-(a.rop-a.total));
 }
-function selectedItems(){ return ropItems().filter(it=>SEL.has(it.code)); }
+/* اللي بيتعرض دلوقتي: من غير بحث = اللي تحت الحد · مع بحث = كل الأصناف اللي تطابق البحث */
+function ropShown(){
+  const q=VIEW.q.trim();
+  if(!q) return {list:ropItems(),filtered:false,q:""};
+  const hits=ropBase().filter(it=>match(it,q));
+  hits.sort((a,b)=>{const ra=a.rop>0?a.total/a.rop:9, rb=b.rop>0?b.total/b.rop:9;
+    return ra-rb || (b.rop-b.total)-(a.rop-a.total);});
+  return {list:hits,filtered:true,q:q};
+}
+/* المختار بيتحسب من كل الأصناف، مش من نتايج البحث الحالي */
+function selectedItems(){ return ITEMS.filter(it=>SEL.has(it.code)); }
+function selCount(){ return selectedItems().length; }
+function updSelUI(){
+  const chip=document.getElementById("ropsel");
+  if(chip) chip.innerHTML='مختار: <b>'+selCount()+'</b>';
+  const cb=document.getElementById("ropcopy");
+  if(cb) cb.textContent='نسخ للواتساب ('+selCount()+')';
+}
 function ropCardHTML(it){
-  const whs=Object.entries(it.wh).sort((a,b)=>b[1]-a[1]);
-  const cov=Math.max(0,Math.min(100,Math.round(it.total/it.rop*100)));
-  const def=it.rop-it.total;
   const sel=SEL.has(it.code);
+  const whs=Object.entries(it.wh).sort((a,b)=>b[1]-a[1]);
+  const hasRop=it.rop>0, below=hasRop&&it.total<=it.rop;
+  const cov=hasRop?Math.max(0,Math.min(100,Math.round(it.total/it.rop*100))):0;
+  const def=hasRop?it.rop-it.total:0;
+  const cls=below?"crit":(level(it)==="low"?"low":"");
   const whBlock=whs.length>1
     ? `<div class="whs">${whs.map(([k,v])=>`<span class="wh">${k} <b>${fmt(v)}</b></span>`).join("")}</div>`
     : "";
-  return `<div class="card crit rcard${sel?" sel":""}" data-code="${it.code}">
-    <div class="row1"><span class="chk${sel?" on":""}">${sel?"✓":""}</span><span class="code">${it.code}</span><span class="qty crit">${fmt(it.total)}<span class="uom">${it.uom||""}</span></span></div>
+  let bars;
+  if(!hasRop) bars=`<div class="rbar"><span>حد الطلب <b>—</b></span><span class="rover">مفيش حد للصنف</span></div>`;
+  else if(below) bars=`<div class="rbar"><span>حد الطلب <b>${fmt(it.rop)}</b></span><span>ناقص <b class="rdefv">${fmt(def)}</b></span></div>
+    <div class="rcov"><span class="rbartrack"><i style="width:${cov}%"></i></span><span>تغطية <span dir="ltr">${cov}%</span></span></div>`;
+  else bars=`<div class="rbar"><span>حد الطلب <b>${fmt(it.rop)}</b></span><span class="rover">الرصيد أعلى من الحد</span></div>
+    <div class="rcov"><span class="rbartrack"><i style="width:${cov}%"></i></span><span>تغطية <span dir="ltr">${cov}%</span></span></div>`;
+  return `<div class="card ${cls} rcard${sel?" sel":""}" data-code="${it.code}">
+    <div class="row1"><span class="chk${sel?" on":""}">${sel?"✓":""}</span><span class="code">${it.code}</span><span class="qty ${cls}">${fmt(it.total)}<span class="uom">${it.uom||""}</span></span></div>
     <div class="desc">${it.desc||""}</div>
     ${whBlock}
-    <div class="rbar"><span>حد الطلب <b>${fmt(it.rop)}</b></span><span>ناقص <b class="rdefv">${fmt(def)}</b></span></div>
-    <div class="rcov"><span class="rbartrack"><i style="width:${cov}%"></i></span><span>تغطية <span dir="ltr">${cov}%</span></span></div>
+    ${bars}
   </div>`;
 }
 function toggleSel(card){
   const code=card.dataset.code;
   if(SEL.has(code)) SEL.delete(code); else SEL.add(code);
+  selSave();
   const on=SEL.has(code);
   card.classList.toggle("sel",on);
   const box=card.querySelector(".chk");
   if(box){ box.classList.toggle("on",on); box.textContent=on?"✓":""; }
-  const cb=document.getElementById("ropcopy");
-  if(cb) cb.textContent=`نسخ للواتساب (${selectedItems().length})`;
+  updSelUI();
   const note=document.getElementById("ropnote");
   if(note) note.style.display="none";
 }
@@ -605,7 +643,6 @@ function homeHTML(){
         <div class="tx"><div class="nm">طباعة ليبلات</div><div class="sub">اكتب الكمية والستاندرد واطبع</div></div></div>
      <button class="ins" id="ins" onclick="installApp()">⬇ ثبّت الصفحة كتطبيق على الموبايل</button>
      <div class="insh" id="insh" style="display:none">لو الزر ماشتغلش لوحده: في كروم على أندرويد افتح قائمة ⋮ فوق واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». على الآيفون: من سفاري دوس زر المشاركة ثم اختار «Add to Home Screen».</div>
-     <button class="ins2" id="updbtn" onclick="openUpd()">⟳ البحث عن تحديثات <span class="newdot" id="newdot" style="display:none">جديد</span></button>
      <div class="credit">Design by Khaled Eltony</div>
      </div>`;
 }
@@ -630,23 +667,25 @@ function render(){
     syncHd(); return;
   }
   if(VIEW.rop){
-    const list=ropItems();
+    const shown=ropShown(), list=shown.list;
     const withRop=ITEMS.filter(it=>it.sec!=="FG"&&it.rop>0).length;
     const noRop=ITEMS.filter(it=>it.sec!=="FG"&&!(it.rop>0)).length;
-    const nsel=selectedItems().length;
+    const crit=ropItems().length;
     let body;
     if(!withRop) body=`<div class="empty">مفيش عمود «حد الطلب» في بيانات الشيت.<br>لازم عمود ROP (العمود I) في تاب الأرصدة.</div>`;
-    else if(!list.length) body=`<div class="empty">مفيش أصناف تحت حد الطلب دلوقتي</div>`;
+    else if(!list.length) body=shown.filtered
+      ? `<div class="empty">مفيش صنف مطابق لـ «${shown.q}» في الأصناف اللي عليها حد طلب</div>`
+      : `<div class="empty">مفيش أصناف تحت حد الطلب دلوقتي</div>`;
     else body=list.map(ropCardHTML).join("");
-    app.innerHTML=`<div class="rbackbar"><button class="back" id="back">→ رجوع</button></div>
+    app.innerHTML=`<div class="rbackbar"><button class="back" id="back">→ رجوع</button><span class="rselchip" id="ropsel">مختار: <b>${selCount()}</b></span></div>
       <div class="rhead"><div class="rtitle">أصناف حد الطلب</div>
       <div class="rsub">الرصيد ≤ حد الطلب · بدون منتج تام · الأكثر حرجًا الأول</div>
-      ${withRop?`<div class="rstat"><b>${list.length}</b> صنف تحت الحد${noRop?` · ${noRop} صنف من غير حد طلب`:``}</div>`:``}</div>`+
-      (list.length?`<div class="rrow"><button class="rcopy" id="ropcopy">نسخ للواتساب (${nsel})</button><button class="rpeek" id="roppeek">عرض النص</button></div>
-      <div class="rrow2"><button class="rsmall" id="ropselall">تحديد الكل</button><button class="rsmall" id="ropselnone">إلغاء التحديد</button></div>
+      <div class="rstat"><b>${crit}</b> صنف تحت الحد${noRop?` · ${noRop} صنف من غير حد طلب`:``}${shown.filtered?` · نتايج البحث: <b>${list.length}</b>`:``}</div></div>`+
+      (withRop?`<div class="rrow"><button class="rcopy" id="ropcopy">نسخ للواتساب (${selCount()})</button><button class="rpeek" id="roppeek">عرض النص</button></div>
+      <div class="rrow2"><button class="rsmall" id="ropselall">تحديد الكل${shown.filtered?" (المعروض)":""}</button><button class="rsmall" id="ropselnone">مسح الاختيار</button></div>
       <div class="rnote" id="ropnote" style="display:none">علّم على الأصناف الأول</div>
       <div class="rfb" id="ropfb" style="display:none"><div class="rfh">النص جاهز — اضغط عليه مطوّل واختار «تحديد الكل» ثم «نسخ»</div><textarea id="roptext" class="rftext" rows="12" wrap="off" readonly></textarea></div>`:``)+body;
-    document.getElementById("back").onclick=()=>{VIEW.rop=false;render();};
+    document.getElementById("back").onclick=()=>{VIEW.rop=false;VIEW.q="";const qq=document.getElementById("q");if(qq)qq.value="";render();};
     const cb=document.getElementById("ropcopy"), pk=document.getElementById("roppeek");
     if(cb) cb.onclick=copyRopText;
     if(pk) pk.onclick=()=>{
@@ -656,8 +695,8 @@ function render(){
       else{ ta.value=ropText(); box.style.display="block"; pk.textContent="إخفاء النص"; }
     };
     const sa=document.getElementById("ropselall"), sn=document.getElementById("ropselnone");
-    if(sa) sa.onclick=()=>{ ropItems().forEach(it=>SEL.add(it.code)); render(); };
-    if(sn) sn.onclick=()=>{ SEL.clear(); render(); };
+    if(sa) sa.onclick=()=>{ list.forEach(it=>SEL.add(it.code)); selSave(); render(); };
+    if(sn) sn.onclick=()=>{ SEL.clear(); selSave(); render(); };
     app.querySelectorAll(".rcard").forEach(c=>{ c.onclick=()=>toggleSel(c); });
     syncHd(); return;
   }
@@ -836,13 +875,21 @@ let qT=null;
 document.getElementById("q").addEventListener("input",e=>{
   const v=e.target.value;
   clearTimeout(qT);
-  qT=setTimeout(()=>{VIEW.q=v;if(v.trim()){VIEW.sec=null;VIEW.rop=false;VIEW.upd=false;}render();},120);
+  qT=setTimeout(()=>{
+    VIEW.q=v;
+    if(VIEW.rop){ render(); return; }              /* جوّه أصناف حد الطلب: البحث بيفلتر القائمة */
+    if(v.trim()){ VIEW.sec=null; VIEW.upd=false; }
+    render();
+  },120);
 });
+/* زرار التحديث الوحيد (جنب شريط البحث): بيمسح الكاش والنسخة القديمة ويجيب آخر نسخة */
 document.getElementById("refresh").onclick=async e=>{
   e.currentTarget.style.transform="rotate(180deg)";
-  setTimeout(()=>{e.currentTarget.style.transform="";},400);
+  toast("بيتحقق عن تحديثات...");
+  try{ if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();for(const r of rs)await r.unregister();} }catch(err){}
+  try{ if("caches" in window){const ks=await caches.keys();for(const k of ks)await caches.delete(k);} }catch(err){}
   try{localStorage.removeItem(CACHE_KEY);localStorage.removeItem(DICT_CACHE);}catch(err){}
-  await loadDict(); await loadData(true);
+  const u=new URL(location.href); u.searchParams.set("u",Date.now()); location.replace(u.toString());
 };
 window.addEventListener("online",()=>loadData(false));
 window.addEventListener("offline",()=>setNet(false,"أوفلاين — آخر نسخة محفوظة"));
@@ -854,6 +901,7 @@ document.addEventListener("keydown",e=>{ if(e.key==="Escape"&&VIEW.q){VIEW.q="";
   if(p.get("s")&&SECTIONS[p.get("s")]) VIEW.sec=p.get("s");
   if(p.get("r")) VIEW.rop=true;
   if(p.get("q")){VIEW.q=p.get("q");document.getElementById("q").value=p.get("q");}
+  selLoad();
   const c=readCache();
   if(c){ITEMS=c.items;SYNCED=c.stamp;setNet(navigator.onLine);render();hideLoad();}
   buildDict(readDict()||[]);

@@ -59,8 +59,52 @@
   body.lbprinting .lb-page{box-shadow:none;margin:0;min-height:0;height:297mm;break-after:page;page-break-after:always}
   body.lbprinting .lb-page:last-child{break-after:auto;page-break-after:auto}
 }
+/* ===== أصناف حد الطلب + تنبيه الرصيد + الرجوع (18/12/2026) ===== */
+.bk{font-size:17px!important;font-weight:800!important;padding:12px 22px!important;min-height:48px;border:2px solid #d4af37!important;border-radius:13px!important;background:#1a2438!important;color:#fff!important;box-shadow:0 2px 10px #0006}
+.bk:active{background:#22304a!important}
+.ropbtn{margin-top:6px;padding:18px 22px;border:0;border-radius:18px;background:#b91c1c;color:#fff;display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:16px;text-align:right;font-family:inherit;cursor:pointer;width:100%}
+.ropbtn .bt{display:flex;flex-direction:column;align-items:flex-start;font-size:24px;font-weight:800}
+.ropbtn .bt small{font-size:13px;opacity:.9;font-weight:400}
+.ropbtn .rc{margin-inline-start:auto;background:#fff;color:#b91c1c;font-weight:900;font-size:20px;border-radius:999px;padding:4px 14px;min-width:44px;text-align:center}
+.rsub{font-size:13px;color:#94a3b8;margin:0 0 10px;line-height:1.8}
+.rsub b{color:#ff5a5f;font-size:15px}
+.rrow{display:flex;gap:8px;margin:0 0 8px}
+.rcopy{flex:1;background:#25d366;color:#04210f;border:0;border-radius:12px;padding:13px 14px;font-family:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.rpeek{background:#16203a;border:1px solid #334155;color:#e5e7eb;border-radius:12px;padding:13px 12px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.rrow2{display:flex;gap:8px;margin:0 0 8px}
+.rsmall{flex:1;background:#16203a;border:1px solid #334155;color:#e5e7eb;border-radius:12px;padding:11px 8px;font-family:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.rnote{font-size:13px;font-weight:800;color:#fbbf24;text-align:center;margin:0 0 8px}
+.rfb{margin:0 0 8px}
+.rfh{font-size:12px;color:#94a3b8;margin-bottom:6px;line-height:1.7}
+.rftext{width:100%;background:#16203a;color:#e5e7eb;border:1px solid #334155;border-radius:12px;padding:10px;font-family:inherit;font-size:11.5px;line-height:2;direction:ltr;text-align:left;resize:vertical;white-space:pre;overflow-x:auto}
+.rcard{margin:10px 12px;padding:14px;border-radius:16px;background:#16203a;border:1px solid #1e293b;cursor:pointer}
+.rcard.sel{border-color:rgba(37,211,102,.62);background:linear-gradient(180deg,rgba(37,211,102,.10),#16203a)}
+.rcard .rh{display:flex;align-items:center;gap:10px}
+.rcard .rcode{font-size:22px;font-weight:900;color:#fff;direction:ltr;flex:1;text-align:right}
+.rcard .rq{font-size:34px;font-weight:900;color:#ff5a5f;direction:ltr;line-height:1}
+.rcard .ru{font-size:14px;color:#94a3b8;margin-inline-start:5px;font-weight:400}
+.rcard .rd{font-size:16px;font-weight:700;color:#cbd5e1;margin:6px 0 8px;direction:auto;overflow-wrap:anywhere}
+.rcard .rb{display:flex;justify-content:space-between;font-size:13px;color:#94a3b8;border-top:1px solid #334155;padding-top:8px;margin-top:8px}
+.rcard .rb b{color:#e5e7eb;direction:ltr;font-size:15px}
+.rcard .rb b.rd2{color:#ff5a5f}
+.rcard .rcv{display:flex;align-items:center;gap:8px;font-size:12px;color:#94a3b8;margin-top:7px}
+.rtrack{flex:1;height:6px;border-radius:99px;background:#ffffff14;overflow:hidden}
+.rtrack i{display:block;height:100%;background:#ff5a5f}
+.rwl{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rw{font-size:12px;color:#94a3b8;background:#ffffff0a;border:1px solid #334155;border-radius:8px;padding:3px 8px}
+.rw b{color:#e5e7eb;direction:ltr}
+.chk{width:26px;height:26px;border-radius:8px;border:2px solid #334155;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#04210f;flex:none}
+.chk.on{background:#25d366;border-color:#25d366}
+.card.crit{border:1px solid rgba(255,90,95,.6);background:linear-gradient(180deg,rgba(255,90,95,.10),#16203a)}
+.card.low{border:1px solid rgba(255,159,10,.5);background:linear-gradient(180deg,rgba(255,159,10,.08),#16203a)}
+.card.crit .q{color:#ff5a5f}
+.card.low .q{color:#ff9f0a}
+.card .rline{text-align:center;font-size:12px;margin-top:6px;color:#94a3b8}
+.card.crit .rline{color:#ff5a5f;font-weight:800}
+.card.low .rline{color:#ff9f0a;font-weight:700}
+.offbadge{display:inline-block;background:#fb923c;color:#111;font-weight:800;border-radius:8px;padding:2px 10px;margin-bottom:6px;font-size:13px}
 </style>
-<body><div id=loadscr><div class=spin></div><div class=lt>جاري تحميل الأرصدة...</div></div><div id=land class=land><h2>استعلام أرصدة المخازن</h2><p class=sub>ابحث بالكود أو بالاسم لمعرفة الرصيد المتاح</p><div id=upd class=upd>جاري التحميل...</div><button class="big FGb" onclick="pick('FG')"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M6 16 24 7l18 9v20L24 45 6 36z"/><path d="M6 16l18 9 18-9M24 25v20"/></svg><span class=bt>منتج تام<small>FG</small></span></button><button class="big RMb" onclick="pick('RM')"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 44V14"/><path d="M24 14c-5-1-7-5-7-9 5 1 7 4 7 9zM24 14c5-1 7-5 7-9-5 1-7 4-7 9z"/><path d="M24 26c-5-1-8-4-8-8 5 0 8 3 8 8zM24 26c5-1 8-4 8-8-5 0-8 3-8 8z"/><path d="M24 38c-5-1-8-4-8-8 5 0 8 3 8 8zM24 38c5-1 8-4 8-8-5 0-8 3-8 8z"/></svg><span class=bt>مواد خام<small>ING / FLV</small></span></button><button class="big PKGb" onclick="pick('PKG')"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><rect x="6" y="14" width="36" height="28" rx="3"/><path d="M6 14l6-8h24l6 8M19 14v9h10v-9"/></svg><span class=bt>تعبئة وتغليف<small>PKG</small></span></button><button class=lbbtn onclick="lbOpen()"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M12 18V8h24v10"/><rect x="6" y="18" width="36" height="16" rx="3"/><path d="M12 30h24v10H12z"/><path d="M32 23h4"/></svg><span class=bt>طباعة ليبلات<small>اكتب الكمية والستاندرد واطبع</small></span></button><button id=ins class=ins onclick="installApp()">⬇ ثبّت الصفحة كتطبيق على الموبايل</button><button id=updbtn class=ins2 onclick="showUpdates()">⟳ البحث عن تحديثات <span id=newdot class=newdot style="display:none">جديد</span></button><div id=insh class=insh style="display:none">لو الزر ماشتغلش لوحده: في كروم على أندرويد افتح قائمة ⋮ فوق واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». على الآيفون: من سفاري دوس زر المشاركة ثم اختار «Add to Home Screen».</div><div class=credit>Design by Khaled Eltony</div><div class=ver>الإصدار 1.0</div></div><div id=app style="display:none"><div class=top><div class=bar><span id=ttl class=ttl></span><button class=bk onclick="back()">→ رجوع</button></div><div class=srow><input id=q type=search placeholder="ابحث بالكود أو الاسم" autocomplete=off></div><div id=upd2 class=upd></div><div id=cnt class=cnt></div></div><div id=list></div></div><div id=updpg style="display:none"><div class=top><div class=bar><span class=ttl>التحديثات</span><button class=bk onclick="backUpd()">→ رجوع</button></div><div id=uplist></div><button class=ins2 style="width:100%;margin-top:14px" onclick="checkUpdates(this)">⟳ تحديث الصفحة الآن</button></div></div>
+<body><div id=loadscr><div class=spin></div><div class=lt>جاري تحميل الأرصدة...</div></div><div id=land class=land><h2>استعلام أرصدة المخازن</h2><p class=sub>ابحث بالكود أو بالاسم لمعرفة الرصيد المتاح</p><div id=upd class=upd>جاري التحميل...</div><button class="big FGb" onclick="pick('FG')"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><path d="M6 16 24 7l18 9v20L24 45 6 36z"/><path d="M6 16l18 9 18-9M24 25v20"/></svg><span class=bt>منتج تام<small>FG</small></span></button><button class="big RMb" onclick="pick('RM')"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 44V14"/><path d="M24 14c-5-1-7-5-7-9 5 1 7 4 7 9zM24 14c5-1 7-5 7-9-5 1-7 4-7 9z"/><path d="M24 26c-5-1-8-4-8-8 5 0 8 3 8 8zM24 26c5-1 8-4 8-8-5 0-8 3-8 8z"/><path d="M24 38c-5-1-8-4-8-8 5 0 8 3 8 8zM24 38c5-1 8-4 8-8-5 0-8 3-8 8z"/></svg><span class=bt>مواد خام<small>ING / FLV</small></span></button><button class="big PKGb" onclick="pick('PKG')"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round"><rect x="6" y="14" width="36" height="28" rx="3"/><path d="M6 14l6-8h24l6 8M19 14v9h10v-9"/></svg><span class=bt>تعبئة وتغليف<small>PKG</small></span></button><button class=ropbtn id=ropbtn style="display:none" onclick="openRop()"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6 6 40h36z"/><path d="M24 18v10"/><path d="M24 34h.01"/></svg><span class=bt>أصناف حد الطلب<small>الرصيد ≤ حد الطلب · بدون منتج تام</small></span><span class=rc id=ropcount>0</span></button><button class=lbbtn onclick="lbOpen()"><svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="#fff" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M12 18V8h24v10"/><rect x="6" y="18" width="36" height="16" rx="3"/><path d="M12 30h24v10H12z"/><path d="M32 23h4"/></svg><span class=bt>طباعة ليبلات<small>اكتب الكمية والستاندرد واطبع</small></span></button><button id=ins class=ins onclick="installApp()">⬇ ثبّت الصفحة كتطبيق على الموبايل</button><button id=updbtn class=ins2 onclick="showUpdates()">⟳ البحث عن تحديثات <span id=newdot class=newdot style="display:none">جديد</span></button><div id=insh class=insh style="display:none">لو الزر ماشتغلش لوحده: في كروم على أندرويد افتح قائمة ⋮ فوق واختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». على الآيفون: من سفاري دوس زر المشاركة ثم اختار «Add to Home Screen».</div><div class=credit>Design by Khaled Eltony</div><div class=ver>الإصدار 1.1</div></div><div id=app style="display:none"><div class=top><div class=bar><span id=ttl class=ttl></span><button class=bk onclick="back()">→ رجوع</button></div><div class=srow><input id=q type=search placeholder="ابحث بالكود أو الاسم" autocomplete=off></div><div id=upd2 class=upd></div><div id=cnt class=cnt></div></div><div id=list></div></div><div id=ropapp style="display:none"><div class=top><div class=bar><span class=ttl>أصناف حد الطلب</span><button class=bk onclick="ropBack()">→ رجوع</button></div><div id=ropsub class=rsub></div><div class=rrow><button class=rcopy id=ropcopy onclick="copyRop()">نسخ للواتساب (0)</button><button class=rpeek id=roppeek onclick="ropPeek()">عرض النص</button></div><div class=rrow2><button class=rsmall onclick="ropSelAll()">تحديد الكل</button><button class=rsmall onclick="ropSelNone()">إلغاء التحديد</button></div><div class=rnote id=ropnote style="display:none">علّم على الأصناف الأول</div><div class=rfb id=ropfb style="display:none"><div class=rfh>النص جاهز — اضغط عليه مطوّل واختار «تحديد الكل» ثم «نسخ»</div><textarea id=roptext class=rftext rows=12 wrap=off readonly></textarea></div></div><div id=roplist></div></div><div id=updpg style="display:none"><div class=top><div class=bar><span class=ttl>التحديثات</span><button class=bk onclick="backUpd()">→ رجوع</button></div><div id=uplist></div><button class=ins2 style="width:100%;margin-top:14px" onclick="checkUpdates(this)">⟳ تحديث الصفحة الآن</button></div></div>
 <div id=lbapp style="display:none">
 <div class=lbs id=lblookup>
   <div class="lb-top lb-np">
@@ -130,7 +174,10 @@ document.getElementById('cnt').textContent=out.length+' صنف';
 document.getElementById('list').innerHTML=out.slice(0,60).map(item).join('')||empty(q);}
 const NM={FG:'منتج تام',RM:'مواد خام',PKG:'تعبئة وتغليف'};function pick(t,keep){const kq=keep?document.getElementById('q').value:'';tab=t;document.getElementById('land').style.display='none';document.getElementById('app').style.display='block';document.getElementById('upd2').innerHTML=document.getElementById('upd').innerHTML;document.getElementById('ttl').textContent=NM[t];document.getElementById('q').value=kq;render();if(!keep)document.getElementById('q').focus();}function back(){tab=null;document.getElementById('app').style.display='none';document.getElementById('land').style.display='flex';}
 document.addEventListener('DOMContentLoaded',()=>{document.getElementById('q').addEventListener('input',render);markBuild();load(true);loadDict();setInterval(()=>{if(!document.hidden)load(false)},1800000);});
-function item(r){const m=r[4].length>1;const w=r[4].map(x=>`<div class=wr><span class=wn>${x[0]}</span><b class=wq>${fmt(x[1])}</b></div>`).join('');return `<div class=card><div class=code>${r[0]}</div><div class=d>${r[1]}</div>${m?'<div class=sm>⚠ موجود في أكثر من مخزن</div>':''}<div class=wb>${w}<div class="wr tot"><span class=wn>الإجمالي</span><span><b class=q style="${r[3]?'':'color:#fb923c'}">${fmt(r[3])}</b><span class=u>${r[2]}</span></span></div></div></div>`}
+function item(r){const m=r[4].length>1;const w=r[4].map(x=>`<div class=wr><span class=wn>${x[0]}</span><b class=wq>${fmt(x[1])}</b></div>`).join('');
+const lv=lvOf(r);
+const rl=r[5]>0?`<div class=rline>حد الطلب: ${fmt(r[5])}${lv==='crit'?' · رصيد حرج':(lv==='low'?' · قريب من الحد':'')}</div>`:'';
+return `<div class="card ${lv}"><div class=code>${r[0]}</div><div class=d>${r[1]}</div>${m?'<div class=sm>⚠ موجود في أكثر من مخزن</div>':''}<div class=wb>${w}<div class="wr tot"><span class=wn>الإجمالي</span><span><b class=q style="${r[3]?'':'color:#fb923c'}">${fmt(r[3])}</b><span class=u>${r[2]}</span></span></div></div>${rl}</div>`}
 function empty(q){const ws=q.split(/\s+/).filter(Boolean);if(!ws.length)return '<p class=e>اكتب كود أو اسم</p>';const other=D.filter(r=>ws.every(w=>match(r,w)));if(other.length){const g={};other.forEach(r=>{const s=sec(r[0]);g[s]=(g[s]||0)+1});const names=Object.keys(g).map(k=>NM[k]);const btns=Object.keys(g).map(k=>`<button onclick="pick('${k}',true)">افتح قسم ${NM[k]} (${g[k]})</button>`).join('');return `<div class=em>مفيش نتائج في قسم <b>${NM[tab]}</b>.<br>الصنف ده تابع لقسم <b>${names.join(' و ')}</b>.<br>${btns}</div>`;}
 if(ws.length==1&&/^[a-z]{2,4}[0-9]{2,}$/i.test(ws[0]))return `<div class=em>الكود <b>${ws[0].toUpperCase()}</b> غير مدرج في ملف الأرصدة، يعني رصيده <b>صفر</b>.</div>`;return '<div class=em>مفيش نتائج للكلمة دي في الملف. جرب كلمة تانية أو الكود.</div>';}
 function parseCSV(t){const out=[];let row=[],c='',q=false;if(t.charCodeAt(0)===0xFEFF)t=t.slice(1);for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}else if(ch=='"')q=true;else if(ch==','){row.push(c);c=''}else if(ch=='\n'){row.push(c);out.push(row);row=[];c=''}else if(ch!='\r')c+=ch}if(c!==''||row.length){row.push(c);out.push(row)}return out}
@@ -147,8 +194,14 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPro
 function installApp(){if(deferredPrompt){const p=deferredPrompt;deferredPrompt=null;p.prompt();return;}const h=document.getElementById('insh');h.style.display=h.style.display=='none'?'block':'none';}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-const BUILD='1.0-2026-12-02-2';
+const BUILD='1.1-2026-12-18';
 const CHANGES=[
+['18/12/2026','زرار «أصناف حد الطلب»: قائمة بكل الأصناف اللي رصيدها وصل حد الطلب أو أقل، بدون المنتج التام، ومرتبة بالأكثر حرجًا'],
+['18/12/2026','نسخ الأصناف المختارة للواتساب: كود / وصف / الكمية في تلات سطور وبعدهم خط فاصل — تختار اللي تحبه أو تحدد الكل'],
+['18/12/2026','تنبيه الرصيد: الصنف اللي رصيده تحت حد الطلب بيتلون أحمر، واللي قريب من الحد برتقالي'],
+['18/12/2026','الصفحة بتفتح أوفلاين بآخر نسخة محفوظة من الأرصدة'],
+['18/12/2026','زرار الرجوع بقى أكبر وأوضح'],
+
 ['02/12/2026','تحسين البحث بالعربي: إضافة أسماء ومرادفات كتير زي صويا واليوم وتمريه وسمايلي'],
 ['02/12/2026','زر البحث عن تحديثات مع صفحة توضح كل جديد في التطبيق'],
 ['02/12/2026','إمكانية تثبيت الصفحة كتطبيق على الموبايل'],
@@ -167,13 +220,54 @@ let lastTxt='';
 function hideLoad(){const l=document.getElementById('loadscr');if(l)l.style.display='none';}
 function failLoad(){const l=document.getElementById('loadscr');if(l)l.innerHTML='<div style="color:#fca5a5;font-size:17px;text-align:center;padding:0 30px;line-height:1.9">تعذر تحميل الأرصدة.<br>تأكد من اتصال الإنترنت وحاول تاني.</div><button class=ins2 onclick="location.reload()">إعادة المحاولة</button>';}
 let toastT;function toast(m){let t=document.getElementById('toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t);}t.textContent=m;t.style.opacity=1;clearTimeout(toastT);toastT=setTimeout(()=>t.style.opacity=0,2500);}
-function parseBal(txt){const rows=parseCSV(txt);const upd=(rows[0]&&rows[0][9])?String(rows[0][9]).trim():'';const out=[];for(let i=1;i<rows.length;i++){const rw=rows[i];if(!rw||!rw[0])continue;const w=[];['FG1','FG2','RM1','RM2'].forEach((n,j)=>{const v=parseFloat(String(rw[4+j]).replace(/,/g,""));if(v)w.push([n,v])});out.push([String(rw[0]).trim(),rw[1]||'',rw[2]||'',parseFloat(String(rw[3]).replace(/,/g,""))||0,w]);}
+function parseBal(txt){const rows=parseCSV(txt);const upd=(rows[0]&&rows[0][9])?String(rows[0][9]).trim():'';
+/* عمود حد الطلب: بنلاقيه من عنوانه (ROP أو «حد الطلب»)، ولو العنوان فاضي بناخد العمود I (index 8) */
+let iRop=-1;if(rows[0]){rows[0].forEach((h,j)=>{const t=AR(String(h||'')).replace(/\s+/g,' ').trim();if(iRop<0&&(t==='rop'||t==='reorder point'||t==='حد الطلب'))iRop=j;});}
+if(iRop<0&&rows[0]&&rows[0].length>8)iRop=8;
+const num=v=>{const x=parseFloat(String(v==null?'':v).replace(/,/g,''));return isNaN(x)?0:x;};
+const out=[];for(let i=1;i<rows.length;i++){const rw=rows[i];if(!rw||!rw[0])continue;const w=[];['FG1','FG2','RM1','RM2'].forEach((n,j)=>{const v=num(rw[4+j]);if(v)w.push([n,v])});
+out.push([String(rw[0]).trim(),rw[1]||'',rw[2]||'',num(rw[3]),w,iRop>=0?num(rw[iRop]):0]);}
 return {out,upd};}
-function applyBal(p,first){D=p.out;const fs=fmtStamp(p.upd);const h=fs?'الأرصدة محدثة حتى <b>'+fs+'</b>':'الأرصدة محدثة من الشيت';document.getElementById('upd').innerHTML=h;const u2=document.getElementById('upd2');if(u2)u2.innerHTML=h;document.querySelectorAll('.pick').forEach(b=>b.disabled=false);if(!first){toast('الأرصدة اتحدّثت');render();}}
+function applyBal(p,first){D=p.out;const fs=fmtStamp(p.upd);const h=fs?'الأرصدة محدثة حتى <b>'+fs+'</b>':'الأرصدة محدثة من الشيت';document.getElementById('upd').innerHTML=h;const u2=document.getElementById('upd2');if(u2)u2.innerHTML=h;document.querySelectorAll('.pick').forEach(b=>b.disabled=false);saveCache(h);updRopBtn();if(!first){toast('الأرصدة اتحدّثت');render();}}
 async function load(first){const st=document.getElementById('upd');
-try{const r=await fetch(SHEET+'&t='+Date.now());if(!r.ok)throw 0;const txt=await r.text();if(txt===lastTxt){if(first)hideLoad();return;}const p=parseBal(txt);if(!p.out.length)throw 0;lastTxt=txt;applyBal(p,first);if(first)hideLoad();return;}catch(e){if(!first)return;}
+try{const r=await fetch(SHEET+'&t='+Date.now());if(!r.ok)throw 0;const txt=await r.text();if(txt===lastTxt){if(first)hideLoad();return;}const p=parseBal(txt);if(!p.out.length)throw 0;lastTxt=txt;applyBal(p,first);if(first)hideLoad();return;}catch(e){if(!first)return;if(useCache())return;}
 try{let name;try{const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/');if(!r.ok)throw 0;const l=await r.json();const f=l.filter(x=>/^ST\d{6}.*\.csv$/i.test(x.name)).sort((a,b)=>key(b.name).localeCompare(key(a.name)));if(!f.length)throw 0;name=f[0].name;localStorage.setItem('stname',name);}catch(e){name=localStorage.getItem('stname');if(!name)throw 'noname';}
-const r2=await fetch(encodeURIComponent(name)+'?t='+Date.now());if(!r2.ok)throw 'nofile';const lm=r2.headers.get('last-modified');const txt=await r2.text();const p=parseBal(txt);if(!p.out.length)throw 'empty';D=p.out;const s2=stamp(name,lm);st.innerHTML='الأرصدة محدثة حتى <b>'+(s2.d||'؟')+'</b>'+(s2.t?' الساعة <b>'+s2.t+'</b>':'');document.querySelectorAll('.pick').forEach(b=>b.disabled=false);hideLoad();}catch(e){failLoad();}}
+const r2=await fetch(encodeURIComponent(name)+'?t='+Date.now());if(!r2.ok)throw 'nofile';const lm=r2.headers.get('last-modified');const txt=await r2.text();const p=parseBal(txt);if(!p.out.length)throw 'empty';D=p.out;const s2=stamp(name,lm);st.innerHTML='الأرصدة محدثة حتى <b>'+(s2.d||'؟')+'</b>'+(s2.t?' الساعة <b>'+s2.t+'</b>':'');document.querySelectorAll('.pick').forEach(b=>b.disabled=false);saveCache(st.innerHTML);updRopBtn();hideLoad();}catch(e){if(!useCache())failLoad();}}
+
+/* ===== أصناف حد الطلب + الأوفلاين (18/12/2026) ===== */
+const SEL=new Set();let NOTE_T=null;
+const CACHE_KEY='sb_data_v1';
+function saveCache(h){try{localStorage.setItem(CACHE_KEY,JSON.stringify({rows:D,upd:h||'',at:Date.now()}));}catch(e){}}
+function readCache(){try{const o=JSON.parse(localStorage.getItem(CACHE_KEY)||'null');return (o&&o.rows&&o.rows.length)?o:null;}catch(e){return null;}}
+function useCache(){const c=readCache();if(!c)return false;D=c.rows;const u=document.getElementById('upd');u.innerHTML='<span class=offbadge>أوفلاين — آخر نسخة محفوظة</span><br>'+(c.upd||'');const u2=document.getElementById('upd2');if(u2)u2.innerHTML='<span class=offbadge>أوفلاين — آخر نسخة محفوظة</span>';document.querySelectorAll('.pick').forEach(b=>b.disabled=false);updRopBtn();hideLoad();return true;}
+function lvOf(r){if(!(r[5]>0))return '';if(r[3]<=r[5])return 'crit';if(r[3]<=r[5]*1.3)return 'low';return '';}
+function ropItems(){return D.filter(r=>sec(r[0])!=='FG'&&r[5]>0&&r[3]<=r[5]).sort((a,b)=>(a[3]/a[5])-(b[3]/b[5])||(b[5]-b[3])-(a[5]-a[3]));}
+function selectedRop(){return ropItems().filter(r=>SEL.has(r[0]));}
+function plainNum(v){const x=Math.round(v*100)/100;return String(x);}
+function itemLine(r){return r[0]+'\n'+(r[1]||'')+'\n'+plainNum(r[3])+'\n'+'\u2500'.repeat(10);}
+function ropText(){return selectedRop().map(itemLine).join('\n');}
+function updRopBtn(){const b=document.getElementById('ropbtn');if(!b)return;const has=D.some(r=>r[5]>0);b.style.display=has?'flex':'none';const c=document.getElementById('ropcount');if(c)c.textContent=ropItems().length;}
+function ropCard(r){const sel=SEL.has(r[0]);const cov=Math.max(0,Math.min(100,Math.round(r[3]/r[5]*100)));const def=r[5]-r[3];const m=r[4].length>1;
+const whs=m?'<div class=rwl>'+r[4].map(x=>'<span class=rw>'+x[0]+' <b>'+fmt(x[1])+'</b></span>').join('')+'</div>':'';
+return '<div class="rcard'+(sel?' sel':'')+'" data-code="'+r[0]+'" onclick="toggleSel(this)"><div class=rh><span class="chk'+(sel?' on':'')+'">'+(sel?'✓':'')+'</span><span class=rcode>'+r[0]+'</span><span class=rq>'+fmt(r[3])+'<span class=ru>'+(r[2]||'')+'</span></span></div><div class=rd>'+(r[1]||'')+'</div>'+whs+'<div class=rb><span>حد الطلب <b>'+fmt(r[5])+'</b></span><span>ناقص <b class=rd2>'+fmt(def)+'</b></span></div><div class=rcv><span class=rtrack><i style="width:'+cov+'%"></i></span><span>تغطية '+cov+'%</span></div></div>';}
+function renderRop(){const list=ropItems();const noRop=D.filter(r=>sec(r[0])!=='FG'&&!(r[5]>0)).length;
+document.getElementById('ropsub').innerHTML='الرصيد ≤ حد الطلب · بدون منتج تام · الأكثر حرجًا الأول<br><b>'+list.length+'</b> صنف تحت الحد'+(noRop?' · '+noRop+' صنف من غير حد طلب':'');
+document.getElementById('roplist').innerHTML=list.length?list.map(ropCard).join(''):'<p class=e>مفيش أصناف تحت حد الطلب دلوقتي</p>';
+document.getElementById('ropcopy').textContent='نسخ للواتساب ('+selectedRop().length+')';
+document.getElementById('ropfb').style.display='none';document.getElementById('roppeek').textContent='عرض النص';
+document.getElementById('ropnote').style.display='none';}
+function openRop(){['land','app','updpg','lbapp'].forEach(function(id){var e=document.getElementById(id);if(e)e.style.display='none';});document.getElementById('ropapp').style.display='block';renderRop();window.scrollTo(0,0);}
+function ropBack(){document.getElementById('ropapp').style.display='none';document.getElementById('land').style.display='flex';window.scrollTo(0,0);}
+function toggleSel(el){const c=el.dataset.code;if(SEL.has(c))SEL.delete(c);else SEL.add(c);const on=SEL.has(c);el.classList.toggle('sel',on);const b=el.querySelector('.chk');if(b){b.classList.toggle('on',on);b.textContent=on?'✓':'';}document.getElementById('ropcopy').textContent='نسخ للواتساب ('+selectedRop().length+')';document.getElementById('ropnote').style.display='none';}
+function ropSelAll(){ropItems().forEach(r=>SEL.add(r[0]));renderRop();}
+function ropSelNone(){SEL.clear();renderRop();}
+function showNote(m){const n=document.getElementById('ropnote');if(!n)return;n.textContent=m;n.style.display='block';clearTimeout(NOTE_T);NOTE_T=setTimeout(function(){n.style.display='none';},3500);}
+function copyRop(){const items=selectedRop();if(!items.length){showNote('علّم على الأصناف الأول');return;}
+const txt=items.map(itemLine).join('\n');const btn=document.getElementById('ropcopy');
+function fallback(){const ta=document.getElementById('roptext'),box=document.getElementById('ropfb');ta.value=txt;box.style.display='block';ta.focus();ta.select();try{document.execCommand('copy');}catch(e){}toast('النص تحت — حدده وانسخه');}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){btn.textContent='✓ تم نسخ '+items.length;setTimeout(function(){btn.textContent='نسخ للواتساب ('+selectedRop().length+')';},2500);toast('تم نسخ '+items.length+' صنف — الصقهم في جروب الواتساب');}).catch(fallback);}else{fallback();}}
+function ropPeek(){const items=selectedRop();if(!items.length){showNote('علّم على الأصناف الأول');return;}const box=document.getElementById('ropfb'),ta=document.getElementById('roptext'),pk=document.getElementById('roppeek');if(box.style.display==='block'){box.style.display='none';pk.textContent='عرض النص';}else{ta.value=ropText();box.style.display='block';pk.textContent='إخفاء النص';}}
+window.addEventListener('offline',function(){toast('النت قطع — الصفحة هتشتغل بآخر نسخة محفوظة');});
 
 /* ===== label printing (added) ===== */
 var LBSIZE=4,LBCUR=null,LBROWS=[];

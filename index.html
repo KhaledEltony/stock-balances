@@ -218,6 +218,18 @@ body.lbprinting header{display:none!important}
 .rselchip{font-size:12px;color:var(--gold);font-weight:800;background:rgba(212,175,55,.10);border:1px solid rgba(212,175,55,.35);border-radius:999px;padding:5px 12px;white-space:nowrap}
 .rselchip b{font-size:15px;color:#fff}
 .rover{color:var(--green);font-weight:700}
+
+/* ===== 1.5: وسوم الحالة بتاخد لون الكارت ===== */
+.card.crit .rop,.card.crit .rop b{color:#ff5a5f}
+.card.low .rop,.card.low .rop b{color:#ff9f0a}
+.card.crit .rbar,.card.crit .rbar span,.card.crit .rbar b{color:#ff5a5f}
+.card.low .rbar,.card.low .rbar span,.card.low .rbar b{color:#ff9f0a}
+.card.crit .rbar b.rdefv{color:#ff5a5f}
+.card.low .rbar b.rdefv{color:#ff9f0a}
+.card.crit .rcov,.card.crit .rcov span{color:#ff5a5f}
+.card.low .rcov,.card.low .rcov span{color:#ff9f0a}
+.card.crit .rover{color:#ff5a5f}
+.card.low .rover{color:#ff9f0a}
 </style>
 </head>
 <body>
@@ -275,7 +287,7 @@ const SID='1DakoYnuRcVSnRPEasc9yTi92UnxTWF3j97eXKWO20Rc';
 const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&headers=1';
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
-const BUILD="1.4-2026-12-18";
+const BUILD="1.5-2026-12-18";
 const CHANGES=[
 ['18/12/2026','زرار تحديث واحد بس: اللي جنب شريط البحث — وشيلنا الزرار اللي تحت، والتحديثات بقت من كلمة «نسخة» اللي فوق'],
 ['18/12/2026','اختيار الأصناف بقى محفوظ: تختار أصناف من أكتر من بحث، والاختيار بيفضل زي ما هو وانت بتغيّر البحث أو تخرج وترجع للتاب'],

@@ -271,8 +271,9 @@ const SID='1DakoYnuRcVSnRPEasc9yTi92UnxTWF3j97eXKWO20Rc';
 const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&headers=1';
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
-const BUILD="1.2-2026-12-18";
+const BUILD="1.2.1-2026-12-18";
 const CHANGES=[
+['18/12/2026','إصلاح البحث: وحدة القياس (كرتونة/كيس/كجم) مش بتتحسب في المطابقة، فالنتايج بقت أدق'],
 ['18/12/2026','شكل جديد للصفحة بالكامل: شريط عنوان ثابت فوق، وحالة أونلاين/أوفلاين بنقطة ملوّنة، وشريط تاريخ آخر تحديث'],
 ['18/12/2026','الكروت بقت أوضح: الكود والكمية جنب بعض، والوصف، وتوزيع الكمية على المخازن، وألوان الحالة (أحمر حرج · برتقالي قريب من الحد)'],
 ['18/12/2026','الصفحة الرئيسية بأقسامها وأعداد الأصناف، وزرار «أصناف حد الطلب» بعدد الأصناف اللي تحت الحد'],
@@ -578,7 +579,7 @@ function expansionsUsed(q){
 }
 function match(it,q){
   const nq=AR(q); if(!nq) return true;
-  const text=AR(it.code+" "+it.desc+" "+it.uom);
+  const text=AR(it.code+" "+it.desc);
   if(text.includes(nq)) return true;
   return nq.split(" ").filter(Boolean).every(t=>expand(t).some(x=>x&&text.includes(x)));
 }

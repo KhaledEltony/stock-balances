@@ -62,6 +62,8 @@ main{padding:14px}
 .tot{font-size:11px;color:var(--dim);margin-top:6px}
 .tot b{color:var(--txt);direction:ltr;font-variant-numeric:tabular-nums;font-size:13px}
 .dim{opacity:.65}
+.descAr{font-size:14px;color:#cfe0f5;margin-top:4px;line-height:1.5}
+mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-weight:700}
 .empty{text-align:center;color:var(--dim);font-size:13px;padding:30px 10px}
 .toast{position:fixed;inset-inline:16px;bottom:22px;background:#1d2739;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
 .toast.show{opacity:1}
@@ -288,7 +290,7 @@ const SID='1DakoYnuRcVSnRPEasc9yTi92UnxTWF3j97eXKWO20Rc';
 const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&headers=1';
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
-const BUILD="2.8-2026-12-19";
+const BUILD="2.9-2026-12-19";
 const CHANGES=[
 ['18/12/2026','زرار تحديث واحد بس: اللي جنب شريط البحث — وشيلنا الزرار اللي تحت، والتحديثات بقت من كلمة «نسخة» اللي فوق'],
 ['18/12/2026','اختيار الأصناف بقى محفوظ: تختار أصناف من أكتر من بحث، والاختيار بيفضل زي ما هو وانت بتغيّر البحث أو تخرج وترجع للتاب'],
@@ -390,6 +392,7 @@ function toItems(rows){
   const idx=(...names)=>{for(const n of names){const i=head.indexOf(AR(n));if(i>=0)return i;}return -1;};
   const iCode=idx("item number","item code","الكود","كود الصنف");
   const iDesc=idx("item description","الوصف","وصف الصنف");
+  const iDescAr=idx("الوصف بالعربي","الوصف العربي","الوصف عربي","الوصف بالعربى","item description ar","arabic description","description ar");
   const iUom=idx("uom","الوحدة");
   const iTot=idx("whse total","الاجمالي","إجمالي");
   let iRop=idx("rop","reorder point","حد الطلب");
@@ -408,7 +411,8 @@ function toItems(rows){
     const wh={}; whCols.forEach(c=>{const v=NUM(r[c.i]); if(v) wh[c.name]=v;});
     let total=iTot>=0?NUM(r[iTot]):Object.values(wh).reduce((a,b)=>a+b,0);
     if(!total) total=Object.values(wh).reduce((a,b)=>a+b,0);
-    out.push({code,desc:String(r[iDesc]||"").trim(),uom:String(r[iUom]||"").trim(),
+    out.push({code,desc:String(r[iDesc]||"").trim(),descAr:iDescAr>=0?String(r[iDescAr]||"").trim():"",
+      uom:String(r[iUom]||"").trim(),
       total,wh,rop:iRop>=0?NUM(r[iRop]):0,sec:sectionOf(code)});
   }
   return out.length?{items:out,stamp}:null;
@@ -481,6 +485,46 @@ function toast(m){const t=document.getElementById("toast");if(!t)return;t.textCo
 
 /* ---------- render ---------- */
 const multiLabel=n=>n===2?"موجود في مخزنين":`موجود في ${n} مخازن`;
+/* ---------- تظليل نتائج البحث ---------- */
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+function normMap(str){
+  let norm=""; const map=[];
+  for(let i=0;i<str.length;i++){
+    let ch=str[i].toLowerCase();
+    if(/[\u064B-\u0652\u0670\u0640]/.test(ch)) continue;
+    if(/[أإآٱ]/.test(ch)) ch="ا"; else if(ch==="ى") ch="ي"; else if(ch==="ة") ch="ه";
+    norm+=ch; map.push(i);
+  }
+  return {norm,map};
+}
+function hlTerms(q){
+  const out=new Set();
+  AR(q).split(" ").filter(Boolean).forEach(t=>expand(t).forEach(x=>{ if(x&&x.length>1) out.add(x); }));
+  return [...out];
+}
+function hl(text,q){
+  const src=esc(text);
+  const terms=hlTerms(q); if(!terms.length) return src;
+  const {norm,map}=normMap(src);
+  const ranges=[];
+  terms.forEach(t=>{
+    let from=0;
+    while(true){
+      const at=norm.indexOf(t,from);
+      if(at<0) break;
+      const start=map[at], end=map[at+t.length-1];
+      ranges.push([start,end+1]);
+      from=at+1;
+    }
+  });
+  if(!ranges.length) return src;
+  ranges.sort((a,b)=>a[0]-b[0]);
+  const merged=[]; ranges.forEach(r=>{ const last=merged[merged.length-1];
+    if(last&&r[0]<=last[1]) last[1]=Math.max(last[1],r[1]); else merged.push([r[0],r[1]]); });
+  let out="", pos=0;
+  merged.forEach(([a,b])=>{ out+=src.slice(pos,a)+'<mark class="hl">'+src.slice(a,b)+'</mark>'; pos=b; });
+  return out+src.slice(pos);
+}
 function cardHTML(it){
   const lv=level(it);
   const whs=Object.entries(it.wh).sort((a,b)=>b[1]-a[1]);
@@ -495,9 +539,10 @@ function cardHTML(it){
     : `<div class="rop dim">حد الطلب: —</div>`;
   const sel=SEL.has(it.code);
   return `<div class="card ${lv}${sel?" sel":""}" data-code="${it.code}">
-    <div class="row1"><span class="chk${sel?" on":""}">${sel?"✓":""}</span><span class="code">${it.code}</span>
+    <div class="row1"><span class="chk${sel?" on":""}">${sel?"✓":""}</span><span class="code">${hl(it.code,VIEW.q)}</span>
       <span class="qty ${lv}">${fmt(it.total)}<span class="uom">${it.uom||""}</span></span></div>
-    <div class="desc">${it.desc||""}</div>
+    <div class="desc">${hl(it.desc||"",VIEW.q)}</div>
+    ${it.descAr?`<div class="descAr">${hl(it.descAr,VIEW.q)}</div>`:""}
     ${whBlock}
     ${rop}
   </div>`;
@@ -551,8 +596,9 @@ function ropCardHTML(it){
   else bars=`<div class="rbar"><span>حد الطلب <b>${fmt(it.rop)}</b></span><span class="rover">الرصيد أعلى من الحد</span></div>
     <div class="rcov"><span class="rbartrack"><i style="width:${cov}%"></i></span><span>تغطية <span dir="ltr">${cov}%</span></span></div>`;
   return `<div class="card ${cls} rcard${sel?" sel":""}" data-code="${it.code}">
-    <div class="row1"><span class="chk${sel?" on":""}">${sel?"✓":""}</span><span class="code">${it.code}</span><span class="qty ${cls}">${fmt(it.total)}<span class="uom">${it.uom||""}</span></span></div>
-    <div class="desc">${it.desc||""}</div>
+    <div class="row1"><span class="chk${sel?" on":""}">${sel?"✓":""}</span><span class="code">${hl(it.code,VIEW.q)}</span><span class="qty ${cls}">${fmt(it.total)}<span class="uom">${it.uom||""}</span></span></div>
+    <div class="desc">${hl(it.desc||"",VIEW.q)}</div>
+    ${it.descAr?`<div class="descAr">${hl(it.descAr,VIEW.q)}</div>`:""}
     ${whBlock}
     ${bars}
   </div>`;
@@ -633,7 +679,7 @@ function expansionsUsed(q){
 }
 function match(it,q){
   const nq=AR(q); if(!nq) return true;
-  const text=AR(it.code+" "+it.desc);
+  const text=AR(it.code+" "+it.desc+" "+(it.descAr||""));
   if(text.includes(nq)) return true;
   return nq.split(" ").filter(Boolean).every(t=>expand(t).some(x=>x&&text.includes(x)));
 }

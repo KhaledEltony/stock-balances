@@ -290,7 +290,8 @@ const SID='1DakoYnuRcVSnRPEasc9yTi92UnxTWF3j97eXKWO20Rc';
 const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&headers=1';
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
-const BUILD="2.9-2026-12-19";
+const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
+const BUILD="3.0-2026-12-19";
 const CHANGES=[
 ['18/12/2026','زرار تحديث واحد بس: اللي جنب شريط البحث — وشيلنا الزرار اللي تحت، والتحديثات بقت من كلمة «نسخة» اللي فوق'],
 ['18/12/2026','اختيار الأصناف بقى محفوظ: تختار أصناف من أكتر من بحث، والاختيار بيفضل زي ما هو وانت بتغيّر البحث أو تخرج وترجع للتاب'],
@@ -437,6 +438,24 @@ async function loadDict(){
   if(VIEW.q) render();
   return (rows||[]).length;
 }
+/* ---------- وصف عربي جاهز للأصناف اللي وصفها إنجليزي (desc-ar.json) ---------- */
+let DESC_AR={};
+function saveDar(m){try{localStorage.setItem(DAR_CACHE,JSON.stringify({m,at:Date.now()}));}catch(e){}}
+function readDar(){try{const raw=localStorage.getItem(DAR_CACHE);if(!raw)return null;const o=JSON.parse(raw);
+  return (o&&o.m&&typeof o.m==="object")?o.m:null;}catch(e){return null;}}
+function applyDar(){ ITEMS.forEach(it=>{ if(!it.descAr && DESC_AR[it.code]) it.descAr=DESC_AR[it.code]; }); }
+async function loadDar(){
+  DESC_AR=readDar()||{};
+  try{
+    const res=await fetch(DAR_URL+"?t="+Date.now(),{cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const j=await res.json();
+    if(j&&typeof j==="object"&&!Array.isArray(j)&&Object.keys(j).length){DESC_AR=j;saveDar(j);}
+  }catch(e){}
+  applyDar();
+  if(ITEMS.length) render();
+  return Object.keys(DESC_AR).length;
+}
 /* ---------- storage ---------- */
 function saveCache(items,stamp){try{localStorage.setItem(CACHE_KEY,JSON.stringify({items,stamp,at:Date.now()}));}catch(e){}}
 function readCache(){try{const raw=localStorage.getItem(CACHE_KEY);if(!raw)return null;const o=JSON.parse(raw);
@@ -452,13 +471,13 @@ async function loadData(bust){
     if(/^\s*</.test(txt)) throw new Error("not csv");
     const p=toItems(parseCSV(txt));
     if(!p||!p.items.length) throw new Error("empty");
-    ITEMS=p.items; SYNCED=p.stamp?fmtStamp(p.stamp):null;
+    ITEMS=p.items; applyDar(); SYNCED=p.stamp?fmtStamp(p.stamp):null;
     saveCache(ITEMS,SYNCED); setNet(true); render(); hideLoad();
     if(bust) toast("تم تحديث الأرصدة");
     return true;
   }catch(e){
     const c=readCache();
-    if(c){ITEMS=c.items;SYNCED=c.stamp;setNet(false,"أوفلاين — آخر نسخة محفوظة");render();hideLoad();}
+    if(c){ITEMS=c.items;applyDar();SYNCED=c.stamp;setNet(false,"أوفلاين — آخر نسخة محفوظة");render();hideLoad();}
     else {setNet(false,"تعذر التحميل");render();hideLoad();
       const l=document.getElementById("loadscr");if(l){l.style.display="flex";l.innerHTML='<div style="color:#fca5a5;font-size:17px;text-align:center;padding:0 30px;line-height:1.9">تعذر تحميل الأرصدة.<br>تأكد من اتصال الإنترنت وحاول تاني.</div><button class="ins2" style="margin-top:14px" onclick="location.reload()">إعادة المحاولة</button>';}}
     if(bust) toast("تعذر التحديث — بتعرض آخر نسخة محفوظة");
@@ -1022,8 +1041,9 @@ document.getElementById("bk").onclick=()=>goBack();
   if(p.get("sel")){p.get("sel").split(",").map(x=>x.trim()).filter(Boolean).forEach(c=>SEL.add(c));selSave();}
   history.replaceState({sec:VIEW.sec,rop:VIEW.rop,upd:VIEW.upd,q:VIEW.q},"",location.href);
   const c=readCache();
-  if(c){ITEMS=c.items;SYNCED=c.stamp;setNet(navigator.onLine);render();hideLoad();}
+  if(c){ITEMS=c.items;applyDar();SYNCED=c.stamp;setNet(navigator.onLine);render();hideLoad();}
   buildDict(readDict()||[]);
+  loadDar();
   loadDict();
   loadData(false);
   syncHd(); setTimeout(syncHd,400);

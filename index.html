@@ -2729,8 +2729,9 @@ const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
 const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
-const BUILD="3.9-2026-12-19";
+const BUILD="3.9.1-2026-12-19";
 const CHANGES=[
+['19/12/2026','النسخ للواتساب بقى بالشكل: QTY = 2,587 — الكمية بفاصلة الآلاف، وخانة عشرية واحدة لو فيها كسر (مثال QTY = 7,943.9)'],
 ['19/12/2026','أول ما تفتح «طباعة الليبلات» تختار الوضع: متقدم (بحث واختيار الكود، وكمية وستاندرد باليت، و4 أو 5 ليبلات في الورقة، وليبل كامل بكل البيانات) أو مبسط (تكتب الكود أو جزء من الوصف وتختار من الاقتراحات، والليبل كود وباركود ووصف عربي وإنجليزي، 3 ليبلات في ورقة A4)'],
 ['19/12/2026','الليبل المبسط بقى أكبر: كارت أوسع، وخط فاصل واضح بين الوصف الإنجليزي والعربي'],
 ['19/12/2026','نموذج طباعة مبسط: الكود والباركود والوصف عربي وإنجليزي، وتختار عدد النسخ في ورقة A4 — نسخة واحدة أو رقم تحدده أو املى الصفحة'],
@@ -3111,7 +3112,12 @@ function showNote(msg){
 }
 /* ---------- نص جاهز للواتساب ---------- */
 function plainNum(v){const r=Math.round(v*100)/100;return String(r);}
-function itemLine(it){ return `${it.code}\n${it.desc||""}\n${plainNum(it.total)}\n${"\u2500".repeat(10)}`; }
+function qtyText(v){
+  const n=Math.round((Number(v)||0)*10)/10;
+  const isInt=Math.abs(n-Math.round(n))<1e-9;
+  return "QTY = "+(isInt?Math.round(n).toLocaleString("en-US"):n.toLocaleString("en-US",{minimumFractionDigits:1,maximumFractionDigits:1}));
+}
+function itemLine(it){ return `${it.code}\n${it.desc||""}\n${qtyText(it.total)}\n${"\u2500".repeat(10)}`; }
 function ropText(){ return selectedItems().map(itemLine).join("\n"); }
 async function copyRopText(){
   const items=selectedItems();

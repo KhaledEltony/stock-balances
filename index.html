@@ -157,6 +157,11 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .lb-sz.on{border-color:#22c55e;background:#0f2a1a;color:#4ade80}
 .lb-go{display:block;width:100%;margin:16px 0 0;padding:17px;border:0;border-radius:14px;background:#22c55e;color:#04210f;font-family:inherit;font-size:19px;font-weight:800;cursor:pointer}
 .lb-go:disabled{background:#334155;color:#64748b}
+.lb-mh{font-size:15px;font-weight:800;color:#94a3b8;margin:6px 0 12px}
+.lb-mode{display:flex;flex-direction:column;align-items:flex-start;gap:7px;width:100%;margin:0 0 12px;padding:18px 16px;border-radius:16px;border:2px solid #334155;background:#16203a;color:#e2e8f0;font-family:inherit;text-align:right;cursor:pointer}
+.lb-mode:active{background:#1e2a4a;border-color:#22c55e}
+.lb-mode .lb-mt{font-size:20px;font-weight:900;color:#d4af37}
+.lb-mode .lb-md{font-size:14px;line-height:1.75;color:#94a3b8}
 .lb-pvbox{padding:0 0 90px}
 .lb-prev{background:#cfd5de;border-radius:12px;padding:8px;overflow:hidden;position:relative}
 #lbsheet{transform-origin:top left;zoom:1}
@@ -210,16 +215,28 @@ mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-we
 .bc-qrw{flex:0 0 auto;width:var(--bqr);height:var(--bqr);line-height:0}
 .bc-qrw svg{width:100%;height:100%;display:block}
 /* ---------- النموذج المبسط ---------- */
-.lb-page.lb-simple{grid-template-rows:none;grid-auto-rows:44mm;align-content:start;gap:3mm}
-.lb-lbl.sl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5mm;padding:3mm 4mm;border:0.5mm solid #1b3358;border-radius:1.8mm;background:#fff;color:#000;text-align:center;height:44mm;overflow:hidden}
-.sl-code{font-size:30pt;font-weight:900;direction:ltr;letter-spacing:.6pt;line-height:1;color:#000}
-.sl-bc{width:100%;height:15mm;display:block;line-height:0}
+.lb-page.lb-simple{grid-template-rows:none;grid-auto-rows:92mm;align-content:start;gap:3mm}
+.lb-lbl.sl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4mm;padding:5mm 7mm;border:0.5mm solid #1b3358;border-radius:1.8mm;background:#fff;color:#000;text-align:center;height:92mm;overflow:hidden}
+.sl-code{font-size:46pt;font-weight:900;direction:ltr;letter-spacing:.8pt;line-height:1;color:#000}
+.sl-bc{width:100%;max-width:168mm;height:26mm;display:block;line-height:0;margin:0 auto}
 .sl-bc svg{width:100%;height:100%;display:block}
-.sl-en{width:100%;font-size:13pt;font-weight:800;direction:ltr;line-height:1.25;color:#111;overflow-wrap:anywhere}
-.sl-ar{width:100%;font-size:13pt;font-weight:800;direction:rtl;line-height:1.3;color:#000;overflow-wrap:anywhere}
+.sl-en{width:100%;font-size:17pt;font-weight:800;direction:ltr;line-height:1.25;color:#111;overflow-wrap:anywhere}
+.sl-rule{width:100%;height:0;border-top:0.5mm solid #1b3358;margin:0.6mm 0}
+.sl-ar{width:100%;font-size:18pt;font-weight:800;direction:rtl;line-height:1.3;color:#000;overflow-wrap:anywhere}
+.lb-sug{display:none;margin-top:6px;border:1px solid #334155;border-radius:12px;overflow:hidden;background:#0f172a}
+.lb-sug div{padding:10px 12px;border-bottom:1px solid #1e293b;cursor:pointer;font-size:15px;color:#cbd5e1;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;line-height:1.5}
+.lb-sug div:last-child{border-bottom:0}
+.lb-sug div:active{background:#1e2a4a}
+.lb-sug bdi{font-weight:800;color:#fff;direction:ltr}
+.lb-sug i{font-style:normal;color:#94a3b8;direction:rtl;font-size:14px}
+.lb-stat{margin-top:6px;font-size:14px;line-height:1.7;color:#94a3b8}
+.lb-stat.ok{color:#4ade80}
+.lb-stat.bad{color:#fca5a5}
+.lb-stat.warn{color:#fbbf24}
+.lb-stat a{color:#93c5fd}
 @media print{
   @page{size:A4;margin:0}
-  body.lbprinting{background:#fff}
+  body.lbprinting{background:#fff;padding-bottom:0!important}
   body.lbprinting #loadscr,body.lbprinting #land,body.lbprinting #app,body.lbprinting #updpg,body.lbprinting #toast{display:none!important}
   body.lbprinting #lbapp{display:block!important}
   body.lbprinting .lb-np{display:none!important}
@@ -319,6 +336,20 @@ body.lbprinting header{display:none!important}
 </header>
 <main id="app"></main>
 <div id=lbapp style="display:none">
+<div class=lbs id=lbmode>
+  <div class="lb-top lb-np"><div class=lb-bar><span class=lb-ttl>طباعة الليبلات</span><button class=lb-bk onclick="lbBack()">→ رجوع</button></div></div>
+  <div class=lb-pad>
+    <div class=lb-mh>اختار الوضع الأول</div>
+    <button class=lb-mode onclick="lbPickMode('adv')">
+      <span class=lb-mt>الوضع المتقدم</span>
+      <span class=lb-md>تبحث وتختار الصنف، وتكتب الكمية المطلوب طباعتها وستاندرد الباليت، وعدد الليبلات في الورقة (4 أو 5). الليبل كامل بكل البيانات.</span>
+    </button>
+    <button class=lb-mode onclick="lbPickMode('simp')">
+      <span class=lb-mt>الوضع المبسط</span>
+      <span class=lb-md>تكتب الكود أو جزء من الوصف وتختار من الاقتراحات. الليبل فيه الكود والباركود والوصف عربي وإنجليزي — 3 ليبلات في ورقة A4.</span>
+    </button>
+  </div>
+</div>
 <div class=lbs id=lblookup>
   <div class="lb-top lb-np">
     <div class=lb-bar><span class=lb-ttl>طباعة الليبلات</span><button class=lb-bk onclick="lbBack()">→ رجوع</button></div>
@@ -326,22 +357,15 @@ body.lbprinting header{display:none!important}
     <div id=lbcnt class=lb-cnt></div>
   </div>
   <div class=lb-pad><div id=lblist></div>
-    <button class=ins2 style="width:100%;margin-top:14px" onclick="lbManual()">✎ ليبل لصنف بدون كود (كتابة يدوية)</button>
   </div>
 </div>
 <div class=lbs id=lbsetup>
-  <div class="lb-top lb-np"><div class=lb-bar><span class=lb-ttl>إعداد الليبلات</span><button class=lb-bk onclick="lbBackLookup()">→ رجوع</button></div></div>
+  <div class="lb-top lb-np"><div class=lb-bar><span class="lb-ttl" id=lbTtl>إعداد الليبلات</span><button class=lb-bk onclick="lbSetupBack()">→ رجوع</button></div></div>
   <div class=lb-pad>
-    <div class=lb-fld><label>نموذج الليبل</label>
-      <div class=lb-szrow>
-        <button class="lb-sz on" id=lbtFull onclick="lbSetTpl('full')">كارت الصنف (كامل)</button>
-        <button class=lb-sz id=lbtSimp onclick="lbSetTpl('simple')">مبسط</button>
-      </div>
-    </div>
-    <div class=lb-fld><label>كود الصنف (اختياري)</label><input class=lb-in id=lbCode placeholder="مثال: FG0101"></div>
+    <div class=lb-fld><label>كود الصنف — اكتب كود أو جزء من الوصف (عربي أو إنجليزي)</label><input class=lb-in id=lbCode placeholder="مثال: FG0101 أو كرواسون" autocomplete=off><div id=lbsug class=lb-sug></div><div id=lbstat class=lb-stat></div></div>
     <div class=lb-fld><label>الوصف (إنجليزي)</label><input class=lb-in id=lbDesc placeholder="اسم الصنف"></div>
     <div class=lb-fld><label>الوصف بالعربي</label><input class=lb-in id=lbDescAr placeholder="بيتعبى لوحده لما تختار صنف"></div>
-    <div class=lb-fld><label>الوحدة</label><input class=lb-in id=lbUnit placeholder="كرتونة / كيس / كجم / رول"></div>
+    <div class=lb-fld id=lbUnitFld><label>الوحدة</label><input class=lb-in id=lbUnit placeholder="كرتونة / كيس / كجم / رول"></div>
     <div id=lbfullBox>
     <div class=lb-fld><label>الكمية المطلوب طباعتها (الإجمالي)</label><input class=lb-in id=lbQty type=number inputmode=numeric placeholder="مثال: 1200"><div class=lb-hint2 id=lbBal></div></div>
     <div class=lb-fld><label>ستاندرد الباليت (الكمية في الليبل الواحد)</label><input class=lb-in id=lbStd type=number inputmode=numeric placeholder="مثال: 1200"><div class=lb-hint2>عدد الليبلات = الكمية ÷ ستاندرد الباليت</div></div>
@@ -357,7 +381,7 @@ body.lbprinting header{display:none!important}
           <button class=lb-sz id=lbcN onclick="lbSetCopies('n')">عدد أحدده</button>
           <button class="lb-sz on" id=lbcF onclick="lbSetCopies('fill')">املى الصفحة</button>
         </div>
-        <input class=lb-in id=lbCopies type=number inputmode=numeric min=1 max=6 placeholder="من 1 إلى 6" style="display:none;margin-top:8px">
+        <input class=lb-in id=lbCopies type=number inputmode=numeric min=1 max=6 placeholder="من 1 إلى 3" style="display:none;margin-top:8px">
       </div>
       <div class=lb-hint2>النموذج المبسط فيه: الكود + الباركود + الوصف عربي وإنجليزي — من غير كمية ولا باليت.</div>
     </div>
@@ -2705,8 +2729,10 @@ const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
 const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
-const BUILD="3.7-2026-12-19";
+const BUILD="3.9-2026-12-19";
 const CHANGES=[
+['19/12/2026','أول ما تفتح «طباعة الليبلات» تختار الوضع: متقدم (بحث واختيار الكود، وكمية وستاندرد باليت، و4 أو 5 ليبلات في الورقة، وليبل كامل بكل البيانات) أو مبسط (تكتب الكود أو جزء من الوصف وتختار من الاقتراحات، والليبل كود وباركود ووصف عربي وإنجليزي، 3 ليبلات في ورقة A4)'],
+['19/12/2026','الليبل المبسط بقى أكبر: كارت أوسع، وخط فاصل واضح بين الوصف الإنجليزي والعربي'],
 ['19/12/2026','نموذج طباعة مبسط: الكود والباركود والوصف عربي وإنجليزي، وتختار عدد النسخ في ورقة A4 — نسخة واحدة أو رقم تحدده أو املى الصفحة'],
 ['19/12/2026','قائمة جديدة جنب «أونلاين»: المخزن · التحديثات · طباعة الليبلات · عن البرنامج'],
 ['19/12/2026','فلتر المخزن: تختار مخزن فتتفلتر الأقسام والبحث وأصناف حد الطلب عليه، والقايمة بتتبني أوتوماتيك من عمود المخازن في الشيت'],
@@ -3344,7 +3370,7 @@ function installApp(){
 var LBSIZE=4,LBCUR=null,LBROWS=[];
 function lbEsc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function lbShow(id){
-  ["lblookup","lbsetup","lbprev"].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?"block":"none");});
+  ["lbmode","lblookup","lbsetup","lbprev"].forEach(function(x){var e=document.getElementById(x);if(e)e.style.display=(x===id?"block":"none");});
   document.body.classList.toggle("lbprinting", id==="lbprev");
   window.scrollTo(0,0);
 }
@@ -3354,7 +3380,7 @@ function lbOpen(){
   var u=document.getElementById("updpg"); if(u)u.style.display="none";
   document.getElementById("lbapp").style.display="block";
   document.getElementById("lbq").value="";
-  lbRender(); lbShow("lblookup");
+  lbRender(); lbShow("lbmode");
 }
 function lbBack(){
   document.getElementById("lbapp").style.display="none";
@@ -3363,6 +3389,21 @@ function lbBack(){
   render(); window.scrollTo(0,0);
 }
 function lbBackLookup(){lbShow("lblookup");}
+var LBMODE="adv";
+function lbPickMode(m){
+  LBMODE=(m==="simp"?"simp":"adv");
+  LBT=(LBMODE==="simp"?"simple":"full");
+  if(LBMODE==="simp"){
+    LBCUR={code:"",desc:"",descAr:"",unit:"",bal:null};
+    lbOpenSetup();
+  }else{
+    document.getElementById("lbq").value=""; lbRender(); lbShow("lblookup");
+  }
+}
+function lbSetupBack(){
+  if(LBMODE==="simp"){lbShow("lbmode");}
+  else{lbRender();lbShow("lblookup");}
+}
 function lbRender(){
   var q=document.getElementById("lbq").value.trim().toLowerCase();
   var ws=q.split(/\s+/).filter(Boolean);
@@ -3386,8 +3427,11 @@ function lbOpenSetup(){
   document.getElementById("lbQty").value="";
   document.getElementById("lbStd").value="";
   document.getElementById("lbBal").innerHTML=(LBCUR.bal!=null)?("رصيد المخزن الحالي: <bdi>"+fmt(LBCUR.bal)+" "+(LBCUR.unit||"")+"</bdi> — للعلم فقط، والكمية اللي بتكتبها هي اللي هتتطبع"):"";
-  lbSetTpl(LBT); lbCalc(); lbShow("lbsetup");
-  document.getElementById("lbQty").focus();
+  LBMANUAL=false; LBMATCHID=(LBCUR.code||null); lbSetTpl(LBT); lbCodeInput(); lbCalc(); lbShow("lbsetup");
+  var uf=document.getElementById("lbUnitFld"); if(uf)uf.style.display=(LBT==="simple"?"none":"");
+  var tt=document.getElementById("lbTtl"); if(tt)tt.textContent=(LBT==="simple"?"إعداد الليبلات · مبسط":"إعداد الليبلات · متقدم");
+  if(LBT==="simple"){var cf=document.getElementById("lbCode"); if(cf)cf.focus();}
+  else{document.getElementById("lbQty").focus();}
 }
 function lbBackSetup(){lbShow("lbsetup");}
 function lbSetSize(n){LBSIZE=n;
@@ -3407,7 +3451,9 @@ function lbPlan(v){
 }
 function lbCalc(){
   var v=lbVals(),el=document.getElementById("lbCalc"),btn=document.getElementById("lbGo");
+  if(!lbCodeOK()){el.innerHTML="<span class=lb-warn>اختار الصنف من الاقتراحات الأول، أو فعّل «اطبع كود يدوي بدون باركود».</span>";btn.disabled=true;return;}
   if(LBT==="simple"){
+    if(!document.getElementById("lbCode").value.trim()){el.innerHTML="<span class=lb-warn>اكتب كود الصنف أو جزء من الوصف واختار من الاقتراحات</span>";btn.disabled=true;return;}
     var n=lbCopiesN();
     if(!n){el.innerHTML="<span class=lb-warn>اكتب عدد النسخ في الورقة (1 إلى "+LBSIMPLE_MAX+")</span>";btn.disabled=true;return;}
     btn.disabled=false;
@@ -3427,7 +3473,7 @@ function lbCalc(){
   t+="<br><span style=\"font-size:14px;color:#94a3b8\">"+Math.ceil(p.n/LBSIZE)+" ورقة A4</span>";
   el.innerHTML=t;
 }
-var LBT="full",LBSIMPLE_MAX=6,LBCOPIES="fill";
+var LBT="full",LBSIMPLE_MAX=3,LBCOPIES="fill";
 function lbSetTpl(t){
   LBT=t;
   var f=document.getElementById("lbtFull"),s2=document.getElementById("lbtSimp");
@@ -3467,8 +3513,9 @@ function lbSimpleHTML(v){
   if(hasAr&&!hasEn)descEn="";
   var h='<div class="lb-lbl sl">';
   h+='<div class="sl-code">'+lbEsc(code)+'</div>';
-  h+='<div class="sl-bc bc-bc" data-code="'+lbEsc(code)+'"></div>';
+  if(LBMATCH)h+='<div class="sl-bc bc-bc" data-code="'+lbEsc(code)+'"></div>';
   if(descEn)h+='<div class="sl-en">'+lbEsc(descEn)+'</div>';
+  if(descEn&&descAr)h+='<div class="sl-rule"></div>';
   h+='<div class="sl-ar">'+(descAr?lbEsc(descAr):"&nbsp;")+'</div>';
   h+='</div>';
   return h;
@@ -3481,6 +3528,79 @@ function lbBuildSimple(v,n){
   document.getElementById("lbInfo").textContent=n+" ليبل · ورقة A4 واحدة";
   lbShow("lbprev");
   lbFit(); lbCodes();
+}
+/* ---------- بحث الصنف في خانة الكود ---------- */
+var LBMATCH=null,LBMATCHID=null,LBMANUAL=false,LBSUGN=0;
+function lbNorm(s){return String(s||"").toLowerCase().replace(/\s+/g," ").trim();}
+function lbFindCode(c){var t=lbNorm(c);if(!t)return null;for(var i=0;i<ITEMS.length;i++){if(lbNorm(ITEMS[i].code)===t)return ITEMS[i];}return null;}
+function lbSuggest(q){
+  var t=lbNorm(q); if(!t)return [];
+  var ws=t.split(" ").filter(Boolean);
+  var out=ITEMS.filter(function(it){return ws.every(function(w){return match(it,w);});});
+  out.sort(function(a,b){
+    var A=lbNorm(a.code),B=lbNorm(b.code);
+    var sa=(A===t?0:(A.indexOf(t)===0?1:2)),sb=(B===t?0:(B.indexOf(t)===0?1:2));
+    if(sa!==sb)return sa-sb;
+    return A<B?-1:1;
+  });
+  return out.slice(0,8);
+}
+function lbPickSug(code){
+  var it=lbFindCode(code); if(!it)return;
+  document.getElementById("lbCode").value=it.code;
+  document.getElementById("lbDesc").value=it.desc||"";
+  document.getElementById("lbDescAr").value=it.descAr||"";
+  document.getElementById("lbUnit").value=it.uom||"";
+  LBMATCH=it; LBMATCHID=it.code; LBMANUAL=false; LBSUGN=0;
+  var b=document.getElementById("lbsug"); if(b){b.style.display="none";b.innerHTML="";}
+  lbStatus(); lbCalc();
+}
+function lbManualOn(){LBMANUAL=true;lbStatus();lbCalc();}
+function lbManualOff(){LBMANUAL=false;lbStatus();lbCalc();}
+function lbCodeInput(){
+  var el=document.getElementById("lbCode"); if(!el)return;
+  var v=el.value.trim(),box=document.getElementById("lbsug");
+  LBMATCH=v?lbFindCode(v):null;
+  if(LBMATCH){
+    var same=(LBMATCHID===LBMATCH.code);
+    LBMATCHID=LBMATCH.code;
+    LBMANUAL=false;
+    var d=document.getElementById("lbDesc"),a=document.getElementById("lbDescAr"),u=document.getElementById("lbUnit");
+    if(d&&(!same||!d.value.trim()))d.value=LBMATCH.desc||"";
+    if(a&&(!same||!a.value.trim()))a.value=LBMATCH.descAr||"";
+    if(u&&(!same||!u.value.trim()))u.value=LBMATCH.uom||"";
+    LBSUGN=0;
+    if(box){box.style.display="none";box.innerHTML="";}
+  }else if(v){
+    var g=lbSuggest(v); LBSUGN=g.length;
+    if(box){
+      if(g.length){
+        box.style.display="block";
+        box.innerHTML=g.map(function(it){
+          return '<div onclick="lbPickSug(\''+String(it.code).replace(/'/g,"")+'\')"><bdi>'+lbEsc(it.code)+'</bdi><span>'+lbEsc(it.desc)+'</span>'+(it.descAr?'<i>'+lbEsc(it.descAr)+'</i>':'')+'</div>';
+        }).join("");
+      }else{box.style.display="none";box.innerHTML="";}
+    }
+  }else{
+    LBSUGN=0; LBMANUAL=false;
+    if(box){box.style.display="none";box.innerHTML="";}
+  }
+  lbStatus(); lbCalc();
+}
+function lbStatus(){
+  var el=document.getElementById("lbstat"); if(!el)return;
+  var v=document.getElementById("lbCode").value.trim();
+  if(!v){el.className="lb-stat";el.innerHTML=(LBT==="simple"?"اكتب كود الصنف أو جزء من الوصف، واختار من الاقتراحات.":"ليبل من غير كود — هيتطبع من غير باركود.");return;}
+  if(LBMATCH){el.className="lb-stat ok";el.innerHTML="الصنف: <bdi>"+lbEsc(LBMATCH.code)+"</bdi> — "+lbEsc(LBMATCH.desc)+(LBMATCH.descAr?" · "+lbEsc(LBMATCH.descAr):"");return;}
+  if(LBMANUAL){el.className="lb-stat warn";el.innerHTML="كود يدوي مش موجود في الشيت — الباركود مش هيطلع. <a href=\"#\" onclick=\"lbManualOff();return false\">رجّع البحث</a>";return;}
+  if(LBSUGN>0){el.className="lb-stat bad";el.innerHTML="مفيش صنف بالكود ده بالظبط — اختار من الاقتراحات فوق، أو <a href=\"#\" onclick=\"lbManualOn();return false\">اطبع الكود اليدوي بدون باركود</a>.";return;}
+  el.className="lb-stat bad";
+  el.innerHTML="الصنف مش موجود. جرّب كود أو جزء من الوصف، أو <a href=\"#\" onclick=\"lbManualOn();return false\">اطبع كود يدوي بدون باركود</a>.";
+}
+function lbCodeOK(){
+  var v=document.getElementById("lbCode").value.trim();
+  if(!v)return true;
+  return !!(LBMATCH||LBMANUAL);
 }
 function lbLabelHTML(v,qty,idx,total){
   var qs=fmt(qty),qk=(qs.length<=3?1:(qs.length<=5?0.82:(qs.length<=7?0.66:0.54)));
@@ -3497,11 +3617,11 @@ function lbLabelHTML(v,qty,idx,total){
   if(descEn) h+="<div class=bc-en>"+lbEsc(descEn)+"</div><div class=bc-rule></div>";
   h+="<div class=bc-ar>"+(descAr?lbEsc(descAr):"&nbsp;")+"</div><div class=bc-rule></div>";
   h+="</div>";
-  h+="<div class=bc-bcw><div class=bc-bc data-code=\""+lbEsc(code)+"\"></div><div class=bc-bct>"+lbEsc(code)+"</div></div>";
+  if(LBMATCH)h+="<div class=bc-bcw><div class=bc-bc data-code=\""+lbEsc(code)+"\"></div><div class=bc-bct>"+lbEsc(code)+"</div></div>";
   h+="</div>";
   h+="<div class=bc-colR>";
   h+="<div class=bc-qb><div class=bc-qk>الكمية / QUANTITY</div><div class=bc-qv style=\"font-size:calc(var(--bq) * "+qk+")\">"+qs+"</div>"+(v.unit?"<div class=bc-qu>"+lbEsc(v.unit)+"</div>":"")+"</div>";
-  h+="<div class=bc-qrw data-code=\""+lbEsc(code)+"\"></div>";
+  if(LBMATCH)h+="<div class=bc-qrw data-code=\""+lbEsc(code)+"\"></div>";
   h+="</div>";
   h+="</div>";
   h+="</div>";
@@ -3509,6 +3629,7 @@ function lbLabelHTML(v,qty,idx,total){
 }
 function lbBuild(){
   var v=lbVals();
+  if(!lbCodeOK()){lbCalc();return;}
   if(LBT==="simple"){var nn=lbCopiesN();if(!nn){lbCalc();return;}lbBuildSimple(v,nn);return;}
   var p=lbPlan(v);
   if(p.err){lbCalc();return;}
@@ -3609,7 +3730,7 @@ function lbDeepLink(){
   if(_n===4||_n===5){LBSIZE=_n;document.getElementById("lbsz4").className="lb-sz"+(_n===4?" on":"");document.getElementById("lbsz5").className="lb-sz"+(_n===5?" on":"");}
   lbCalc();
   var tp=(p.get("tpl")||"").toLowerCase();
-  if(tp==="simple"){
+  if(tp==="simple"){LBMODE="simp";
     lbSetTpl("simple");
     var cp=(p.get("copies")||"fill").toLowerCase();
     if(cp==="1"){lbSetCopies(1);}
@@ -3621,7 +3742,8 @@ function lbDeepLink(){
 /* ربط حقول الليبل: البحث + الحساب + إعادة الضبط عند تغيير حجم الشاشة */
 (function lbBind(){
   var q=document.getElementById("lbq"); if(q)q.addEventListener("input",lbRender);
-  ["lbQty","lbStd","lbCode","lbDesc","lbDescAr","lbUnit","lbCopies"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",lbCalc);});
+  ["lbQty","lbStd","lbDesc","lbDescAr","lbUnit","lbCopies"].forEach(function(id){var e=document.getElementById(id);if(e)e.addEventListener("input",lbCalc);});
+  var cbd=document.getElementById("lbCode"); if(cbd)cbd.addEventListener("input",lbCodeInput);
   window.addEventListener("resize",function(){var p=document.getElementById("lbprev");if(p&&p.style.display==="block")lbFit();});
 })();
 
@@ -3690,59 +3812,7 @@ padding:5px 0;border-top:1px dashed var(--line)}
 #sp .r b{font-variant-numeric:tabular-nums;font-size:13px}
 </style>
 
-<script>
-/* ---------- usage counter (hidden, fail-silent) ---------- */
-(function(){
-  var API="https://abacus.jasoncameron.dev", NS="khaled-stock-balances";
-  var ADM="146083fb6481f6155248181bba7821ed690d62ba55c832e2ec47de7f744d1bbc";
-  function ymd(d){var p=function(n){return String(n).padStart(2,"0")};
-    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())}
-  function get(k){return fetch(API+"/get/"+NS+"/"+k,{cache:"no-store",mode:"cors"})
-    .then(function(r){return r.json()}).then(function(j){
-      return (j&&typeof j.value==="number")?j.value:null}).catch(function(){return null})}
-  function hit(k){return fetch(API+"/hit/"+NS+"/"+k,{cache:"no-store",mode:"cors"})
-    .then(function(r){return r.json()}).then(function(j){
-      return (j&&typeof j.value==="number")?j.value:null}).catch(function(){return null})}
-  function count(){
-    try{
-      var t=ymd(new Date()), K="sb_day_v1";
-      if(localStorage.getItem(K)===t) return;
-      localStorage.setItem(K,t);
-      hit("total"); hit("d-"+t);
-    }catch(e){}
-  }
-  function stats(){
-    var days=[], now=new Date(), i, d;
-    for(i=0;i<7;i++){d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);days.push(ymd(d))}
-    var el=document.createElement("div"); el.id="sp"; el.dir="rtl";
-    el.innerHTML='<div class="h"><b>إحصائيات الاستخدام</b>'+
-      '<button class="x" type="button" aria-label="إغلاق">×</button></div>'+
-      '<div class="r"><span>أجهزة النهارده</span><b id="spT">…</b></div>'+
-      '<div class="r"><span>أجهزة إمبارح</span><b id="spY">…</b></div>'+
-      '<div class="r"><span>آخر ٧ أيام</span><b id="spW">…</b></div>'+
-      '<div class="r"><span>الإجمالي من البداية</span><b id="spA">…</b></div>';
-    document.body.appendChild(el);
-    el.querySelector(".x").onclick=function(){el.remove()};
-    function set(id,v){var e=document.getElementById(id);
-      if(e) e.textContent=(v==null?"—":v.toLocaleString("en-US"))}
-    get("d-"+days[0]).then(function(v){set("spT",v)});
-    get("d-"+days[1]).then(function(v){set("spY",v)});
-    Promise.all(days.map(function(x){return get("d-"+x)})).then(function(a){
-      var ok=a.filter(function(x){return x!=null});
-      set("spW", ok.length?ok.reduce(function(s,x){return s+x},0):null)});
-    get("total").then(function(v){set("spA",v)});
-  }
-  var x=null;
-  try{x=new URLSearchParams(location.search).get("x")}catch(e){}
-  if(!x){count();return}
-  if(!(window.crypto&&window.crypto.subtle&&window.crypto.subtle.digest)){count();return}
-  window.crypto.subtle.digest("SHA-256",new TextEncoder().encode(x)).then(function(b){
-    var h="",i; var u=new Uint8Array(b);
-    for(i=0;i<u.length;i++) h+=u[i].toString(16).padStart(2,"0");
-    if(h===ADM){stats()}else{count()}
-  }).catch(function(){count()});
-})();
-</script>
+
 <style id="v28css">
 header{padding:7px 12px 7px}
 .top{gap:8px}

@@ -43,13 +43,14 @@ main{padding:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px}
 .card.crit{border-color:rgba(255,90,95,.55);background:linear-gradient(180deg,rgba(255,90,95,.10),var(--card))}
 .card.low{border-color:rgba(255,159,10,.5);background:linear-gradient(180deg,rgba(255,159,10,.08),var(--card))}
-.row1{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
-.code{font-size:15px;font-weight:700;letter-spacing:.3px;direction:ltr}
+.row1{display:flex;align-items:center;gap:8px}
+.row1 .code{flex:1;text-align:right}
+.code{font-size:15px;font-weight:700;letter-spacing:.3px;direction:ltr;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .qty{font-size:22px;font-weight:800;direction:ltr;font-variant-numeric:tabular-nums}
 .qty.crit{color:var(--red)}
 .qty.low{color:var(--orange)}
 .uom{font-size:11px;color:var(--dim);margin-inline-start:4px;font-weight:400}
-.desc{font-size:14px;line-height:1.5;margin-top:4px;color:#dbe4f0;word-break:break-word}
+.desc{font-size:14px;line-height:1.5;margin-top:7px;color:#dbe4f0;word-break:break-word;text-align:center}
 .whs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .wh{font-size:11px;color:var(--dim);background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:8px;padding:3px 7px}
 .wh b{color:var(--txt);direction:ltr;display:inline-block}
@@ -62,7 +63,7 @@ main{padding:14px}
 .tot{font-size:11px;color:var(--dim);margin-top:6px}
 .tot b{color:var(--txt);direction:ltr;font-variant-numeric:tabular-nums;font-size:13px}
 .dim{opacity:.65}
-.descAr{font-size:14px;color:#cfe0f5;margin-top:4px;line-height:1.5}
+.descAr{font-size:14px;color:#cfe0f5;margin-top:4px;line-height:1.5;text-align:center}
 mark.hl{background:#ffe66d;color:#0b1220;border-radius:3px;padding:0 1px;font-weight:700}
 .empty{text-align:center;color:var(--dim);font-size:13px;padding:30px 10px}
 .toast{position:fixed;inset-inline:16px;bottom:22px;background:#1d2739;border:1px solid var(--line);border-radius:12px;padding:11px 14px;font-size:13px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
@@ -2731,8 +2732,10 @@ const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
 const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
-const BUILD="3.10-2026-12-25";
+const BUILD="3.10.1-2026-12-25";
 const CHANGES=[
+['25/12/2026','كارت الصنف: الكود بقى جنب مربع التحديد، والكمية في طرف الكارت، والوصف (عربي وإنجليزي) بقى سطر لوحده في النص'],
+['25/12/2026','الفحص التلقائي للأرصدة بقى كل ١٠ دقايق بدل ٣٠، غير الفحص الفوري عند رجوع التطبيق للشاشة'],
 ['25/12/2026','تاريخ التحديث بقى من الصفحة نفسها: بترصد تغيّر الأرصدة وتحط وقت التغيّر بتوقيت بغداد بالساعة — مش معتمد على خلية في الشيت'],
 ['25/12/2026','الصفحة بتفحص التحديثات أول ما ترجع للشاشة، وبتقول «بيتحقق من آخر تحديث…» بدل ما تعرض تاريخ قديم وهي بتفحص'],
 ['19/12/2026','زرار «ثبّت الصفحة كتطبيق» اتشال من آخر الصفحة، وبقى بند جوّه قائمة التلات نقط'],
@@ -3829,7 +3832,7 @@ document.getElementById("bk").onclick=()=>goBack();
   loadData(false).then(lbDeepLink);
   syncHd(); setTimeout(syncHd,400);
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
-  setInterval(()=>{if(!document.hidden)loadData(false);},1800000);
+  setInterval(()=>{if(!document.hidden)loadData(false);},600000);
   document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadData(false); });
   window.addEventListener("focus",()=>{ loadData(false); });
 })();

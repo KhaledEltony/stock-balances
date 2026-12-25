@@ -2731,8 +2731,10 @@ const SHEET='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&
 const DICT_URL='https://docs.google.com/spreadsheets/d/'+SID+'/gviz/tq?tqx=out:csv&sheet='+encodeURIComponent('القاموس');
 const CACHE_KEY="sb_data_v5", DICT_CACHE="sb_dict_v3";
 const DAR_URL="desc-ar.json", DAR_CACHE="sb_dar_v1";
-const BUILD="3.9.2-2026-12-19";
+const BUILD="3.10-2026-12-25";
 const CHANGES=[
+['25/12/2026','تاريخ التحديث بقى من الصفحة نفسها: بترصد تغيّر الأرصدة وتحط وقت التغيّر بتوقيت بغداد بالساعة — مش معتمد على خلية في الشيت'],
+['25/12/2026','الصفحة بتفحص التحديثات أول ما ترجع للشاشة، وبتقول «بيتحقق من آخر تحديث…» بدل ما تعرض تاريخ قديم وهي بتفحص'],
 ['19/12/2026','زرار «ثبّت الصفحة كتطبيق» اتشال من آخر الصفحة، وبقى بند جوّه قائمة التلات نقط'],
 ['19/12/2026','النسخ للواتساب بقى بالشكل: QTY = 2,587 — الكمية بفاصلة الآلاف، وخانة عشرية واحدة لو فيها كسر (مثال QTY = 7,943.9)'],
 ['19/12/2026','أول ما تفتح «طباعة الليبلات» تختار الوضع: متقدم (بحث واختيار الكود، وكمية وستاندرد باليت، و4 أو 5 ليبلات في الورقة، وليبل كامل بكل البيانات) أو مبسط (تكتب الكود أو جزء من الوصف وتختار من الاقتراحات، والليبل كود وباركود ووصف عربي وإنجليزي، 3 ليبلات في ورقة A4)'],
@@ -2868,9 +2870,6 @@ function toItems(rows){
   rows[0].forEach((h,i)=>{const a=AR(h).toUpperCase();
     if(/^(FG\d*|RM\d*|PRD\d*|WR\d*)$/.test(a)) whCols.push({i,name:String(h).trim()});});
   WHNAMES=whCols.map(c=>c.name);
-  let stamp=null;
-  for(const c of rows[0]){ const m=String(c).match(/\d{4}[-\/]\d{1,2}[-\/]\d{1,2}/); if(m){stamp=m[0];break;} }
-  if(!stamp){ const j=rows[0][9]; if(j&&String(j).trim())stamp=String(j).trim(); }
   const out=[];
   for(const r of rows.slice(1)){
     const code=String(r[iCode]||"").trim(); if(!code) continue;
@@ -2881,7 +2880,7 @@ function toItems(rows){
       uom:String(r[iUom]||"").trim(),
       total,wh,rop:iRop>=0?NUM(r[iRop]):0,sec:sectionOf(code)});
   }
-  return out.length?{items:out,stamp}:null;
+  return out.length?{items:out}:null;
 }
 
 /* ---------- قاموس عربي/إنجليزي ---------- */
@@ -2923,6 +2922,28 @@ async function loadDar(){
   return Object.keys(DESC_AR).length;
 }
 /* ---------- storage ---------- */
+/* ---------- بصمة الأرصدة + وقت آخر تغيير (من غير أي اعتماد على خلية في الشيت) ---------- */
+const FP_KEY="sb_fp_v1";
+function dataHash(items){
+  const s=items.map(it=>{
+    const wh=Object.keys(it.wh).sort().map(k=>k+":"+Math.round(it.wh[k]*100)/100).join(",");
+    return it.code+"|"+Math.round(it.total*100)/100+"|"+wh+"|"+(it.desc||"")+"|"+(it.uom||"");
+  }).join(";");
+  let h=0x811c9dc5;
+  for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0;}
+  return h.toString(16)+"-"+items.length;
+}
+function readFp(){try{const o=JSON.parse(localStorage.getItem(FP_KEY)||"null");return (o&&o.hash)?o:null;}catch(e){return null;}}
+function writeFp(hash,at){try{localStorage.setItem(FP_KEY,JSON.stringify({hash,at}));}catch(e){}}
+function baghdadStamp(ms){
+  try{
+    const f=new Intl.DateTimeFormat("en-GB",{timeZone:"Asia/Baghdad",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hour12:false}).formatToParts(new Date(ms));
+    const g=t=>{for(const p of f)if(p.type===t)return p.value;return "";};
+    const H=parseInt(g("hour"),10)%24;
+    const suf=H<12?"ص":"م"; let h=H%12; if(h===0)h=12;
+    return g("day")+"/"+g("month")+"/"+g("year")+" · "+("0"+h).slice(-2)+":"+g("minute")+" "+suf;
+  }catch(e){const d=new Date(ms);return ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+"/"+d.getFullYear();}
+}
 function saveCache(items,stamp){try{localStorage.setItem(CACHE_KEY,JSON.stringify({items,stamp,at:Date.now()}));}catch(e){}}
 function readCache(){try{const raw=localStorage.getItem(CACHE_KEY);if(!raw)return null;const o=JSON.parse(raw);
   if(!o||!Array.isArray(o.items)||!o.items.length)return null;return o;}catch(e){return null;}}
@@ -2937,13 +2958,20 @@ async function loadData(bust){
     if(/^\s*</.test(txt)) throw new Error("not csv");
     const p=toItems(parseCSV(txt));
     if(!p||!p.items.length) throw new Error("empty");
-    ITEMS=p.items; applyDar(); SYNCED=p.stamp?fmtStamp(p.stamp):null; if(WH&&WHNAMES.indexOf(WH)<0)WH=""; whTag();
+    ITEMS=p.items; applyDar();
+    const h=dataHash(ITEMS), prev=readFp();
+    const changed=!!prev && prev.hash!==h;
+    const at=(prev && prev.hash===h)?prev.at:Date.now();
+    if(!prev || prev.hash!==h) writeFp(h,at);
+    SYNCED=baghdadStamp(at); PENDING=false;
+    if(WH&&WHNAMES.indexOf(WH)<0)WH=""; whTag();
     saveCache(ITEMS,SYNCED); setNet(true); render(); hideLoad();
-    if(bust) toast("تم تحديث الأرصدة");
+    if(changed) toast("الأرصدة اتحدثت — دي آخر نسخة من الشيت");
+    else if(bust) toast("تم تحديث الأرصدة");
     return true;
   }catch(e){
     const c=readCache();
-    if(c){ITEMS=c.items;applyDar();SYNCED=c.stamp;setNet(false,"أوفلاين — آخر نسخة محفوظة");render();hideLoad();}
+    if(c){ITEMS=c.items;applyDar();SYNCED=c.stamp;PENDING=false;setNet(false,"أوفلاين — آخر نسخة محفوظة");render();hideLoad();}
     else {setNet(false,"تعذر التحميل");render();hideLoad();
       const l=document.getElementById("loadscr");if(l){l.style.display="flex";l.innerHTML='<div style="color:#fca5a5;font-size:17px;text-align:center;padding:0 30px;line-height:1.9">تعذر تحميل الأرصدة.<br>تأكد من اتصال الإنترنت وحاول تاني.</div><button class="ins2" style="margin-top:14px" onclick="location.reload()">إعادة المحاولة</button>';}}
     if(bust) toast("تعذر التحديث — بتعرض آخر نسخة محفوظة");
@@ -2956,12 +2984,13 @@ function syncHd(){
 }
 window.addEventListener("resize", syncHd);
 window.addEventListener("orientationchange", syncHd);
+let PENDING=false;
 function setNet(ok,label){
   ONLINE=ok;
   const dot=document.getElementById("dot"), nt=document.getElementById("nettxt"), s=document.getElementById("stamp");
   if(dot) dot.className="dot"+(ok?"":" off");
   if(nt) nt.textContent=label||(ok?"أونلاين":"أوفلاين");
-  if(s) s.textContent=(ok?"الأرصدة محدثة حتى ":"آخر تحديث محفوظ: ")+(SYNCED||"—");
+  if(s) s.textContent=(ok?(PENDING?"بيتحقق من آخر تحديث…":"الأرصدة محدثة حتى "):"آخر تحديث محفوظ: ")+(ok&&PENDING?"":(SYNCED||"—"));
   const v=document.getElementById("vertxt"); if(v) v.textContent="· نسخة "+BUILD.split("-")[0];
   const av=document.getElementById("aver"); if(av) av.textContent=BUILD.split("-")[0];
   const as=document.getElementById("astamp"); if(as) as.textContent=SYNCED||"—";
@@ -3792,7 +3821,7 @@ document.getElementById("bk").onclick=()=>goBack();
   if(p.get("sel")){p.get("sel").split(",").map(x=>x.trim()).filter(Boolean).forEach(c=>SEL.add(c));selSave();}
   history.replaceState({sec:VIEW.sec,rop:VIEW.rop,upd:VIEW.upd,q:VIEW.q},"",location.href);
   const c=readCache();
-  if(c){ITEMS=c.items;applyDar();SYNCED=c.stamp;setNet(navigator.onLine);render();hideLoad();}
+  if(c){ITEMS=c.items;applyDar();SYNCED=c.stamp;PENDING=navigator.onLine;setNet(navigator.onLine);render();hideLoad();}
   whLoad();
   buildDict(readDict()||[]);
   loadDar();
@@ -3801,6 +3830,8 @@ document.getElementById("bk").onclick=()=>goBack();
   syncHd(); setTimeout(syncHd,400);
   if("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(()=>{});
   setInterval(()=>{if(!document.hidden)loadData(false);},1800000);
+  document.addEventListener("visibilitychange",()=>{ if(!document.hidden) loadData(false); });
+  window.addEventListener("focus",()=>{ loadData(false); });
 })();
 
 </script>
